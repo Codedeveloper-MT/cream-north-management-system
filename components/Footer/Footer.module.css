@@ -1,0 +1,67 @@
+.footer {
+  --white: #ffffff;
+  --black: #111111;
+  --gold: #c9a227;
+  --gold-light: #f1d675;
+
+  width: 100%;
+  padding: 1.75rem 5vw;
+  background: var(--black);
+  color: var(--white);
+  border-top: 3px solid var(--gold);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+
+.brandText {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+
+.accent {
+  color: var(--gold-light);
+}
+
+.bottom p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+  .bottom {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}
