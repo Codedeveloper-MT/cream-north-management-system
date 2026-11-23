@@ -7,9 +7,11 @@ import { useState } from "react";
 import styles from "./NavBar.module.css";
 
 const links = [
-  { href: "/user/menu", label: "Menu" },
-  { href: "/user/track-order", label: "Track Orders" },
-  { href: "/user/sign-up", label: "User" },
+  { href: "/menu", label: "Menu" },
+  { href: "/track-order", label: "Track Orders" },
+  { href: "/cart", label: "My Cart" },
+  { href: "/booking", label: "Bookings" },
+  { href: "/my-account", label: "My Account" },
 ];
 
 export default function NavBar() {

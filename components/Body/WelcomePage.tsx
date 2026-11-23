@@ -13,7 +13,7 @@ export default function Welcomepage() {
           Choose your favourites, place your order and track it until it is
           ready for collection.
         </h1>
-        <Link href="/user/menu" className={styles.cta}>
+        <Link href="/place-order" className={styles.cta}>
           Place an order
         </Link>
     
