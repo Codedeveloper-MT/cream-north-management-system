@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/authForm/AuthProvider";
 import styles from "./Breadcrumb.module.css";
 
 // optional: custom names for specific URL segments
@@ -20,6 +21,9 @@ function formatLabel(segment: string) {
 
 export default function Breadcrumb() {
   const pathname = usePathname();
+  const { status } = useAuth();
+  const homeHref = status === "authenticated" ? "/menu" : "/";
+  const homeLabel = status === "authenticated" ? "Customer App" : "Home";
   const segments = pathname.split("/").filter(Boolean);
 
   // no breadcrumb on the home page
@@ -34,8 +38,8 @@ export default function Breadcrumb() {
     <nav className={styles.breadcrumb} aria-label="Breadcrumb">
       <ol className={styles.list}>
         <li className={styles.item}>
-          <Link href="/" className={styles.link}>
-            Home
+          <Link href={homeHref} className={styles.link}>
+            {homeLabel}
           </Link>
         </li>
 

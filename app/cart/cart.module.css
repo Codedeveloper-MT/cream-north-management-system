@@ -1,0 +1,53 @@
+.page {
+  width: min(100% - 2rem, 1024px);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+  color: #1c1917;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #b7791f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+}
+
+.empty {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 0.75rem;
+}
+
+.empty p {
+  margin: 0 0 1rem;
+  color: #78716c;
+}
+
+.button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  color: #1c1917;
+  background: #eab83c;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #d99a19;
+}

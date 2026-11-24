@@ -1,8 +1,10 @@
+import AuthRequired from "@/components/authForm/AuthRequired";
+import PlaceOrderForm from "@/components/PlaceOrder/PlaceOrderForm";
+
 export default function PlaceOrderPage() {
   return (
-    <section>
-      <h1>Track an order</h1>
-      <p>Order tracking is being prepared.</p>
-    </section>
+    <AuthRequired nextPath="/place-order">
+      <PlaceOrderForm />
+    </AuthRequired>
   );
 }

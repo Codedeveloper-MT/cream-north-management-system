@@ -1,8 +1,12 @@
+import AuthRequired from "@/components/authForm/AuthRequired";
+import BookingForm from "@/components/BookingForm/BookingForm";
+
 export default function Booking() {
   return (
-    <section>
-      <h1>Track an order</h1>
-      <p>Order tracking is being prepared.</p>
-    </section>
+    <AuthRequired nextPath="/booking">
+      <section style={{ padding: "3rem 5vw" }}>
+        <BookingForm />
+      </section>
+    </AuthRequired>
   );
 }

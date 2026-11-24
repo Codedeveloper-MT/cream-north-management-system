@@ -1,0 +1,53 @@
+.page {
+  width: min(100% - 2rem, 1024px);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+  color: #1c1917;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #b7791f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+}
+
+.note,
+.empty p {
+  color: #78716c;
+  font-size: 0.85rem;
+}
+
+.note {
+  margin: 0.6rem 0 1.25rem;
+}
+
+.empty {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 0.75rem;
+}
+
+.empty p {
+  margin: 0 0 0.75rem;
+}
+
+.link {
+  color: #a16207;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

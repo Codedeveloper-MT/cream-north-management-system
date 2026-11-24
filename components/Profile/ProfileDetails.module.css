@@ -1,0 +1,80 @@
+.card {
+  width: min(100% - 2rem, 42rem);
+  margin: 2rem auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid #e7d7b3;
+  border-radius: 1rem;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #a16207;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+}
+
+.description {
+  margin: 0.5rem 0 1.75rem;
+  color: #57534e;
+}
+
+.details {
+  margin: 0;
+  border-top: 1px solid #e7e5e4;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #e7e5e4;
+}
+
+.detail dt {
+  color: #57534e;
+  font-weight: 600;
+}
+
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  padding: 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.error p {
+  margin: 0 0 0.75rem;
+}
+
+.error button {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #171717;
+  color: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

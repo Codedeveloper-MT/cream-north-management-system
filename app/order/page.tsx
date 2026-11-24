@@ -1,8 +1,10 @@
+import AuthRequired from "@/components/authForm/AuthRequired";
+import OrderHistory from "@/components/OrderHistory/OrderHistory";
+
 export default function OrderPage() {
   return (
-    <section>
-      <h1>Orders</h1>
-      <p>Order placement is being prepared.</p>
-    </section>
+    <AuthRequired nextPath="/order">
+      <OrderHistory />
+    </AuthRequired>
   );
 }
