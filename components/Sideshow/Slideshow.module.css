@@ -20,13 +20,18 @@
 .slide {
   position: absolute;
   inset: 0;
-  object-fit: cover;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 1s ease-in-out;
+}
+
+.slideImage {
+  object-fit: cover;
 }
 
 .active {
   opacity: 1;
+  pointer-events: auto;
   z-index: 1;
 }
 

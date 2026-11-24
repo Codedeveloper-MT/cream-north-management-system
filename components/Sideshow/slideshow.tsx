@@ -41,18 +41,23 @@ export default function ImageSlideShow() {
   return (
     <div className={styles.container}>
       {images.map((item, index) => (
-        <Image
+        <div
           key={index}
-          src={item.image}
-          alt={item.alt}
-          fill
-          sizes="(max-width: 960px) 100vw, 960px"
-         priority={index === 0}
-        loading={index === 0 ? "eager" : "lazy"}
+          aria-hidden={index !== currentImageIndex}
           className={`${styles.slide} ${
             index === currentImageIndex ? styles.active : ""
           }`}
-        />
+        >
+          <Image
+            src={item.image}
+            alt={item.alt}
+            fill
+            sizes="(max-width: 960px) 100vw, 960px"
+            priority={index === 0}
+            loading={index === 0 ? "eager" : "lazy"}
+            className={styles.slideImage}
+          />
+        </div>
       ))}
 
       <div className={styles.overlay} />

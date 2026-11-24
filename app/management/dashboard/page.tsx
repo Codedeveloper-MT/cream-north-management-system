@@ -1,0 +1,40 @@
+import Link from "next/link";
+import styles from "../management.module.css";
+
+const sections = [
+  {
+    href: "/management/uploading-menu",
+    title: "Menu",
+    description: "Manage the items shown to customers.",
+  },
+  {
+    href: "/management/customer-orders",
+    title: "Orders",
+    description: "Review customer orders when order storage is connected.",
+  },
+  {
+    href: "/management/sales-summary",
+    title: "Sales",
+    description: "View sales reporting when order data is available.",
+  },
+];
+
+export default function ManagementDashboardPage() {
+  return (
+    <section>
+      <p className={styles.eyebrow}>Staff portal</p>
+      <h1 className={styles.pageTitle}>Management overview</h1>
+      <p className={styles.lead}>Choose a management area to continue.</p>
+
+      {sections.map(({ href, title, description }) => (
+        <div className={styles.panel} key={href}>
+          <h2 className={styles.panelTitle}>{title}</h2>
+          <p className={styles.panelText}>{description}</p>
+          <Link className={styles.navLink} href={href}>
+            Open {title.toLowerCase()}
+          </Link>
+        </div>
+      ))}
+    </section>
+  );
+}

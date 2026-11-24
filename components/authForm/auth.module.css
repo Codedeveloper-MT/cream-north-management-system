@@ -138,12 +138,12 @@
 }
 
 .alertError {
-  composes: alert;
+  color-scheme: alert;
   color: var(--danger);
 }
 
 .alertSuccess {
-  composes: alert;
+  color-scheme: alert;
   color: var(--success);
 }
 
@@ -186,7 +186,7 @@
 }
 
 .linkSmall {
-  composes: link;
+  color-scheme: link;
   font-size: 0.8125rem;
 }
 

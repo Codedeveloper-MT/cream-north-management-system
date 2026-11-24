@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 const TEMPORARY_SESSION_KEY = "cn-temporary-auth-email";
 const TEMPORARY_PROFILE_EMAIL_KEY = "cn-temporary-profile-email";
 const TEMPORARY_PROFILE_NAME_KEY = "cn-temporary-profile-name";
+export const STAFF_EMAIL_DOMAIN = "creamnorth-staff.com";
 
 export type UserProfile = {
   name: string;
@@ -60,6 +61,14 @@ export async function isLoggedIn(): Promise<boolean> {
   const { data, error } = await createClient().auth.getSession();
   if (error) throw error;
   return data.session !== null;
+}
+
+export async function isStaffLoggedIn(): Promise<boolean> {
+  const { data, error } = await createClient().auth.getUser();
+  if (error) throw error;
+
+  const email = data.user?.email?.trim().toLowerCase();
+  return email?.endsWith(`@${STAFF_EMAIL_DOMAIN}`) ?? false;
 }
 
 export async function getCurrentProfile(): Promise<UserProfile | null> {

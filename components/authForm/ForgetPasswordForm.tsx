@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import {
@@ -17,8 +17,6 @@ import { createClient } from "@/lib/supabase/client";
 type Errors = { password?: string; confirmPassword?: string };
 
 export function ForgetPasswordForm() {
-  const supabase = useMemo(() => createClient(), []);
-
   // "request" = ask for the email link. "reset" = opened from the emailed link.
   const [mode, setMode] = useState<"request" | "reset">("request");
   const [checking, setChecking] = useState(false);
@@ -42,12 +40,17 @@ export function ForgetPasswordForm() {
     const cameFromLink =
       params.has("code") || window.location.hash.includes("type=recovery");
 
+    let active = true;
     let recovered = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe = () => {};
 
     if (cameFromLink) {
-      setChecking(true);
+      void Promise.resolve().then(() => {
+        if (active) setChecking(true);
+      });
       timeout = setTimeout(() => {
+        if (!active) return;
         if (!recovered) {
           setError("This reset link is invalid or has expired. Request a new one below.");
         }
@@ -55,23 +58,43 @@ export function ForgetPasswordForm() {
       }, 3000);
     }
 
-    // Supabase fires PASSWORD_RECOVERY once it has verified the emailed link.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" && session?.user?.email) {
-        recovered = true;
-        setRecoveryEmail(session.user.email);
-        setMode("reset");
+    const subscribeToRecovery = () => {
+      try {
+        const {
+          data: { subscription },
+        } = createClient().auth.onAuthStateChange((event, session) => {
+          if (event === "PASSWORD_RECOVERY" && session?.user?.email) {
+            recovered = true;
+            setRecoveryEmail(session.user.email);
+            setMode("reset");
+            setChecking(false);
+          }
+        });
+        if (!active) {
+          subscription.unsubscribe();
+          return;
+        }
+        unsubscribe = () => subscription.unsubscribe();
+      } catch (cause) {
+        if (!active) return;
+        if (timeout) clearTimeout(timeout);
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Password recovery is not available right now.",
+        );
         setChecking(false);
       }
-    });
+    };
+
+    void Promise.resolve().then(subscribeToRecovery);
 
     return () => {
+      active = false;
       if (timeout) clearTimeout(timeout);
-      subscription.unsubscribe();
+      unsubscribe();
     };
-  }, [supabase]);
+  }, []);
 
   async function handleRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +102,7 @@ export function ForgetPasswordForm() {
     setLoading(true);
 
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await createClient().auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/forgot-password`,
       });
       if (resetError) throw resetError;
@@ -107,7 +130,7 @@ export function ForgetPasswordForm() {
 
     setLoading(true);
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
+      const { error: updateError } = await createClient().auth.updateUser({ password });
       if (updateError) throw updateError;
       setDone(true);
     } catch (err) {

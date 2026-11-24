@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumping/Breadcrumb";
 import Footer from "@/components/Footer/footer";
 import NavBar from "@/components/Navbar/navbar";
@@ -8,6 +9,11 @@ import { AuthProvider, useAuth } from "@/components/authForm/AuthProvider";
 
 function AppLayout({ children }: { children: ReactNode }) {
   const { status, error } = useAuth();
+  const pathname = usePathname();
+
+  if (pathname === "/management" || pathname.startsWith("/management/")) {
+    return children;
+  }
 
   return (
     <>

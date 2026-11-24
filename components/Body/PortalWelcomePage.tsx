@@ -1,0 +1,24 @@
+import Image from "next/image";
+import Link from "next/link";
+import styles from "./PortalWelcomePage.module.css";
+import Slideshow from "../Sideshow/slideshow";
+
+export function PortalWelcomePage() {
+  return (
+    <main className={styles.page}>
+      <div className={styles.intro}>
+        <Link href="./manangement/management-system" aria-label="Open the management system">
+          <Image
+            src="/images/logo2.jpg"
+            alt="Cream North"
+            width={244}
+            height={244}
+            priority
+            className={styles.logo}
+          />
+        </Link>
+      </div>
+      <Slideshow />
+    </main>
+  );
+}

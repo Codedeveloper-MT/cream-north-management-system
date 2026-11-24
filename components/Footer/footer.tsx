@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.topRow}>
         <span className={styles.brandText}>
-          CREAM <span className={styles.accent}>NORTH</span>
+          CREAM NORTH<span className={styles.accent}>NORTH</span>
         </span>
         <p className={styles.tagline}>The Kasi Ice Cream</p>
       </div>
@@ -16,7 +16,7 @@ export default function Footer() {
         <p className={styles.copyright}>
           © <CurrentYear /> Cream North. All rights reserved.
         </p>
-        <Link href="/user" className={styles.staffLink}>
+        <Link href="/management" className={styles.staffLink}>
           Staff Portal
         </Link>
       </div>
