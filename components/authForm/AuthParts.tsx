@@ -144,5 +144,6 @@ export function FormAlert({
 }
 
 export const formClass = styles.form;
+export const buttonClass = styles.button;
 export const linkClass = styles.link;
 export const linkSmallClass = styles.linkSmall;

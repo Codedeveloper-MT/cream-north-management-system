@@ -41,7 +41,7 @@ export default function ImageSlideShow() {
   return (
     <div className={styles.container}>
       {images.map((item, index) => (
-        <div
+          <div
           key={index}
           aria-hidden={index !== currentImageIndex}
           className={`${styles.slide} ${

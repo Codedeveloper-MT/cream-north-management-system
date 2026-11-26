@@ -86,6 +86,10 @@ export default function ProfileDetails() {
             <dd>{profile.email || "Not available"}</dd>
           </div>
           <div className={styles.detail}>
+            <dt>Cellphone number</dt>
+            <dd>{profile.phone || "Not available"}</dd>
+          </div>
+          <div className={styles.detail}>
             <dt>Member since</dt>
             <dd>
               {profile.createdAt

@@ -7,7 +7,7 @@ export function PortalWelcomePage() {
   return (
     <main className={styles.page}>
       <div className={styles.intro}>
-        <Link href="./manangement/management-system" aria-label="Open the management system">
+          <Link href="/management/manangement-system" aria-label="Open the management system">
           <Image
             src="/images/logo2.jpg"
             alt="Cream North"

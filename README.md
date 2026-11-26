@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Supabase authentication
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project to enable customer registration and sign-in. Customers sign in with email and password; the cellphone number collected during registration is saved as contact information only. Apply the Supabase migrations to create/backfill the profile phone field and remove the previous phone-login constraint. To avoid confirmation emails during testing, turn off **Confirm email** in the hosted Supabase project's **Authentication → Providers → Email** settings. Email SMTP is not needed while confirmation is disabled.
+
+For local development, temporary mock authentication is disabled by default; set `NEXT_PUBLIC_ENABLE_TEMPORARY_AUTH=true` only when you want to use mock sessions instead.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

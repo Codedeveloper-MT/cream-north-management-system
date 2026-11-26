@@ -13,8 +13,12 @@ import {
   linkClass,
 } from "./AuthParts";
 import { createClient } from "@/lib/supabase/client";
-
-type Errors = { password?: string; confirmPassword?: string };
+import {
+  requestPasswordReset,
+  setNewPassword,
+  validateNewPassword,
+} from "@/lib/password-reset";
+import type { PasswordErrors } from "@/lib/password-reset";
 
 export function ForgetPasswordForm() {
   // "request" = ask for the email link. "reset" = opened from the emailed link.
@@ -30,7 +34,7 @@ export function ForgetPasswordForm() {
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<PasswordErrors>({});
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +59,7 @@ export function ForgetPasswordForm() {
           setError("This reset link is invalid or has expired. Request a new one below.");
         }
         setChecking(false);
-      }, 3000);
+      }, 5000);
     }
 
     const subscribeToRecovery = () => {
@@ -102,10 +106,8 @@ export function ForgetPasswordForm() {
     setLoading(true);
 
     try {
-      const { error: resetError } = await createClient().auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/forgot-password`,
-      });
-      if (resetError) throw resetError;
+      const result = await requestPasswordReset(email);
+      if (!result.ok) throw new Error(result.error);
       setSent(true);
     } catch (err) {
       setError(
@@ -122,16 +124,14 @@ export function ForgetPasswordForm() {
     event.preventDefault();
     setError(null);
 
-    const found: Errors = {};
-    if (password.length < 8) found.password = "Use at least 8 characters.";
-    if (confirmPassword !== password) found.confirmPassword = "Passwords don't match.";
+    const found = validateNewPassword(password, confirmPassword);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
     setLoading(true);
     try {
-      const { error: updateError } = await createClient().auth.updateUser({ password });
-      if (updateError) throw updateError;
+      const result = await setNewPassword(password);
+      if (!result.ok) throw new Error(result.error);
       setDone(true);
     } catch (err) {
       setError(
@@ -192,7 +192,7 @@ export function ForgetPasswordForm() {
             label="New password"
             autoComplete="new-password"
             required
-            hint="At least 8 characters."
+            hint="8 to 72 characters."
             value={password}
             error={errors.password}
             onChange={(event) => setPassword(event.target.value)}

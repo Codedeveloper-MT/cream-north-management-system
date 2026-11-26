@@ -10,11 +10,15 @@ export const STAFF_EMAIL_DOMAIN = "creamnorth-staff.com";
 export type UserProfile = {
   name: string;
   email: string;
+  phone: string;
   createdAt: string | null;
 };
 
 export function isTemporaryAuthEnabled(): boolean {
-  return process.env.NODE_ENV === "development";
+  return (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_ENABLE_TEMPORARY_AUTH === "true"
+  );
 }
 
 export function startTemporarySession(email: string, name?: string): void {
@@ -82,7 +86,8 @@ export async function getCurrentProfile(): Promise<UserProfile | null> {
         profileEmail === email
           ? sessionStorage.getItem(TEMPORARY_PROFILE_NAME_KEY) ?? ""
           : "",
-      email,
+      email: email.startsWith("+") ? "" : email,
+      phone: email.startsWith("+") ? email : "",
       createdAt: null,
     };
   }
@@ -101,7 +106,14 @@ export async function getCurrentProfile(): Promise<UserProfile | null> {
 
   return {
     name,
-    email: data.user.email ?? "",
+    email:
+      (typeof metadata.email === "string" ? metadata.email : null) ??
+      data.user.email ??
+      "",
+    phone:
+      (typeof metadata.phone === "string" ? metadata.phone : null) ??
+      data.user.phone ??
+      "",
     createdAt: data.user.created_at ?? null,
   };
 }
