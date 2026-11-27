@@ -38,7 +38,7 @@ export default function NavBar() {
     try {
       await signOut();
       setOpen(false);
-      router.replace("/my-account");
+      router.replace("/");
       router.refresh();
     } catch (error) {
       setSignOutError(
