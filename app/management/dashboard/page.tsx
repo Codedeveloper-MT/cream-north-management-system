@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import styles from "../management.module.css";
 
 const sections = [
@@ -20,8 +23,25 @@ const sections = [
 ];
 
 export default function ManagementDashboardPage() {
+  const [showLoginSuccess, setShowLoginSuccess] = useState(false);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem("staff-login-success") !== "true") return;
+
+    window.sessionStorage.removeItem("staff-login-success");
+    setShowLoginSuccess(true);
+
+    const timeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
   return (
     <section>
+      {showLoginSuccess && (
+        <p className={styles.successToast} role="status" aria-live="polite">
+          Staff signed in successfully.
+        </p>
+      )}
       <p className={styles.eyebrow}>Staff portal</p>
       <h1 className={styles.pageTitle}>Management overview</h1>
       <p className={styles.lead}>Choose a management area to continue.</p>

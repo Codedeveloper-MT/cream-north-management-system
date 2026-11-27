@@ -15,11 +15,7 @@ import {
   linkClass,
 } from "./AuthParts";
 import { createClient } from "@/lib/supabase/client";
-import {
-  getSafeNextPath,
-  isTemporaryAuthEnabled,
-  startTemporarySession,
-} from "@/lib/auth";
+import { getSafeNextPath } from "@/lib/auth";
 import { useAuth } from "./AuthProvider";
 import { normalizePhoneNumber } from "@/lib/phone";
 
@@ -65,25 +61,21 @@ export function RegisterForm() {
         throw new Error("Use 8 to 72 characters for your password.");
       }
 
-      if (isTemporaryAuthEnabled()) {
-        startTemporarySession(email, name);
-      } else {
-        const { data, error: signUpError } = await createClient().auth.signUp({
-          email,
-          password: values.password,
-          options: {
-            data: { full_name: name, phone },
-          },
-        });
+      const { data, error: signUpError } = await createClient().auth.signUp({
+        email,
+        password: values.password,
+        options: {
+          data: { full_name: name, phone },
+        },
+      });
 
-        if (signUpError) throw signUpError;
-        if (!data.session) {
-          if (!data.user) {
-            throw new Error("We couldn't confirm account creation. Please try again.");
-          }
-          setCompletion("confirmation");
-          return;
+      if (signUpError) throw signUpError;
+      if (!data.session) {
+        if (!data.user) {
+          throw new Error("We couldn't confirm account creation. Please try again.");
         }
+        setCompletion("confirmation");
+        return;
       }
 
       await refreshAuth();
@@ -98,11 +90,7 @@ export function RegisterForm() {
   return (
     <AuthCard
       title="Create a customer account"
-      description={
-        isTemporaryAuthEnabled()
-          ? "Temporary development registration: this opens a local session only. No account or password is saved."
-          : "Create your account with your name, email, cellphone number, and password. If email confirmation is required, we’ll let you know."
-      }
+      description="Create your account with your name, email, cellphone number, and password. If email confirmation is required, we’ll let you know."
       footer={
         <>
           Already have an account?{" "}

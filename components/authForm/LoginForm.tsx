@@ -5,11 +5,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { loginUser } from "@/lib/login";
-import {
-  getSafeNextPath,
-  isTemporaryAuthEnabled,
-  startTemporarySession,
-} from "@/lib/auth";
+import { getSafeNextPath } from "@/lib/auth";
 import { useAuth } from "./AuthProvider";
 import {
   AuthCard,
@@ -45,8 +41,6 @@ export function LoginForm({
     try {
       if (onSubmit) {
         await onSubmit(values);
-      } else if (isTemporaryAuthEnabled()) {
-        startTemporarySession(values.email);
       } else {
         const result = await loginUser(values);
         if (!result.ok) throw new Error(result.error);
@@ -64,11 +58,7 @@ export function LoginForm({
   return (
     <AuthCard
       title="Sign in"
-      description={
-        isTemporaryAuthEnabled()
-          ? "Temporary development sign-in: any valid email and password will work. Passwords are not checked or saved."
-          : "Welcome back. Enter your email and password to access your account."
-      }
+      description="Welcome back. Enter your email and password to access your account."
       footer={
         <>
           New here?{" "}
@@ -121,11 +111,11 @@ export function LoginForm({
             required
             value={values.password}
             onChange={(e) => setValues({ ...values, password: e.target.value })}
-            labelAction={!isTemporaryAuthEnabled() ? (
+            labelAction={
               <Link href="/forgot-password" className={linkSmallClass}>
                 Forgot password?
               </Link>
-            ) : undefined}
+            }
           />
 
           <SubmitButton loading={loading} loadingText="Signing in…">

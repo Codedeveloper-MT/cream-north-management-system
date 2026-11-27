@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { isStaffLoggedIn, signOutCurrentUser } from "@/lib/auth";
 
 export type LoginValues = { email: string; password: string };
 
@@ -46,6 +47,26 @@ export async function loginUser(input: LoginValues): Promise<LoginResult> {
     }
 
     return { ok: false, error: error.message };
+  }
+
+  return { ok: true };
+}
+
+export async function loginStaffWithPassword(input: LoginValues): Promise<LoginResult> {
+  const result = await loginUser(input);
+  if (!result.ok) return result;
+
+  let hasStaffAccess: boolean;
+  try {
+    hasStaffAccess = await isStaffLoggedIn();
+  } catch (error) {
+    await signOutCurrentUser();
+    throw error;
+  }
+
+  if (!hasStaffAccess) {
+    await signOutCurrentUser();
+    return { ok: false, error: "This account does not have active staff access." };
   }
 
   return { ok: true };

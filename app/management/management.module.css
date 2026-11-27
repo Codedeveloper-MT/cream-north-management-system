@@ -181,6 +181,21 @@
   border-radius: 8px;
 }
 
+.successToast {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(20 33 61 / 15%);
+}
+
 /* Footer */
 .footer {
   background: var(--surface);

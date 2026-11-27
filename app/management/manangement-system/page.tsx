@@ -3,33 +3,17 @@
 import { useRouter } from "next/navigation";
 import { StaffLoginForm } from "@/components/authForm/StaffLoginForm";
 import type { StaffLoginValues } from "@/components/authForm/StaffLoginForm";
-import { createClient } from "@/lib/supabase/client";
-
-const LOGIN_ERROR = "Email, staff number or password is incorrect.";
-
-const normalize = (value: unknown) =>
-  String(value ?? "").trim().toLowerCase().replace(/\s+/g, "");
+import { loginStaffWithPassword } from "@/lib/login";
 
 export default function ManagementSystemPage() {
   const router = useRouter();
 
-  async function handleLogin({ email, staffNumber, password }: StaffLoginValues) {
-    const supabase = createClient();
+  async function handleLogin(values: StaffLoginValues) {
+    const result = await loginStaffWithPassword(values);
+    if (!result.ok) throw new Error(result.error);
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (error || !data.user) throw new Error(LOGIN_ERROR);
-
-    // The staff number must match the one stored on this account.
-    const registered = normalize(data.user.app_metadata?.staff_number);
-    if (!registered || registered !== normalize(staffNumber)) {
-      await supabase.auth.signOut();
-      throw new Error(LOGIN_ERROR);
-    }
-
-    router.push("/management");
+    window.sessionStorage.setItem("staff-login-success", "true");
+    router.replace("/management/dashboard");
     router.refresh();
   }
 

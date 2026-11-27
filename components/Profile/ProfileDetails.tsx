@@ -96,7 +96,7 @@ export default function ProfileDetails() {
                 ? new Intl.DateTimeFormat(undefined, {
                     dateStyle: "long",
                   }).format(new Date(profile.createdAt))
-                : "Temporary development account"}
+                : "Not available"}
             </dd>
           </div>
         </dl>
@@ -104,3 +104,4 @@ export default function ProfileDetails() {
     </section>
   );
 }
+

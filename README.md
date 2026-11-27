@@ -22,9 +22,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Supabase authentication
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project to enable customer registration and sign-in. Customers sign in with email and password; the cellphone number collected during registration is saved as contact information only. Apply the Supabase migrations to create/backfill the profile phone field and remove the previous phone-login constraint. To avoid confirmation emails during testing, turn off **Confirm email** in the hosted Supabase project's **Authentication → Providers → Email** settings. Email SMTP is not needed while confirmation is disabled.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project to enable customer registration and sign-in. Customers sign in with email and password; the cellphone number collected during registration is saved as contact information only. Apply all Supabase migrations to create `customer_profiles` and `staff_profiles` and migrate existing staff/customer records. To avoid confirmation emails during testing, turn off **Confirm email** in the hosted Supabase project's **Authentication → Providers → Email** settings. Email SMTP is not needed while confirmation is disabled.
 
-For local development, temporary mock authentication is disabled by default; set `NEXT_PUBLIC_ENABLE_TEMPORARY_AUTH=true` only when you want to use mock sessions instead.
+Staff sign in with their email and password through the same Supabase Auth flow as customers. To grant staff portal access, each staff member also needs an active row in `public.staff_profiles` whose `id` matches their Supabase Auth user ID. Apply all Supabase migrations; no server-only Supabase secret is needed for staff sign-in.
 
 ## Learn More
 
