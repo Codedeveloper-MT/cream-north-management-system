@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ManagementNav } from "@/components/Navbar/ManagementNav/ManagementNav";
 import { ManagementFooter } from "@/components/Footer/ManagementFooter/ManagementFooter";
+import Sidebar from "@/components/Sidebar/Sidebar";
 import styles from "@/app/management/management.module.css";
 
 export const metadata = {
@@ -25,9 +26,12 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
         </div>
       </header>
 
-      <main id="management-content" className={styles.main}>
-        {children}
-      </main>
+      <div className={styles.workspace}>
+        <Sidebar />
+        <main id="management-content" className={styles.main}>
+          {children}
+        </main>
+      </div>
 
       <ManagementFooter />
     </div>
