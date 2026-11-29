@@ -129,6 +129,42 @@
   border: 1px solid #bbf7d0;
 }
 
+.confirmPayment,
+.completeOrder {
+  display: inline-flex;
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #d97706;
+  border-radius: 999px;
+  background: #fff7e6;
+  color: #78350f;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.completeOrder {
+  margin-left: 0.5rem;
+  border-color: #16835d;
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.confirmPayment:hover:not(:disabled) {
+  background: #ffedc2;
+}
+
+.completeOrder:hover:not(:disabled) {
+  background: #d7f7e8;
+}
+
+.confirmPayment:disabled,
+.completeOrder:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .empty {
   color: #5b6577;
   border-style: dashed;

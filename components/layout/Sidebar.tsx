@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { signOutCurrentUser } from "@/features/auth/services/auth";
 import styles from "@/app/management/management.module.css";
 
-export type SidebarIcon = "dashboard" | "orders" | "products" | "sales" | "logout";
+export type SidebarIcon = "dashboard" | "create" | "orders" | "products" | "sales" | "logout";
 
 export interface SidebarItem {
   key: string;
@@ -21,6 +21,11 @@ const icons: Record<SidebarIcon, ReactNode> = {
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="M4 10h16M4 15h16M10 4v16M15 4v16" />
+    </svg>
+  ),
+  create: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M12 5v14M5 12h14" />
     </svg>
   ),
   orders: (
@@ -50,6 +55,7 @@ const items: SidebarItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "dashboard", href: "/management/dashboard" },
   { key: "menu", label: "Menu", icon: "products", href: "/management/uploading-menu" },
   { key: "orders", label: "Orders", icon: "orders", href: "/management/customer-orders" },
+  { key: "new-order", label: "Create order", icon: "create", href: "/management/new-order" },
   { key: "bookings", label: "Bookings", icon: "orders", href: "/management/bookings" },
   { key: "sales", label: "Sales", icon: "sales", href: "/management/sales-summary" },
 ];

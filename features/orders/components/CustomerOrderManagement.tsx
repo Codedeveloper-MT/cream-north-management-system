@@ -6,6 +6,10 @@ import {
   getCustomerOrders,
   type CustomerOrder,
 } from "@/features/orders/services/customer-orders";
+import {
+  completeStaffManagedOrder,
+  confirmStaffOrderPayment,
+} from "@/features/orders/services/staff-orders";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/features/orders/components/CustomerOrderManagement.module.css";
 
@@ -28,6 +32,10 @@ export default function CustomerOrderManagement() {
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [confirmingPaymentId, setConfirmingPaymentId] = useState<string | null>(null);
+  const [completingOrderId, setCompletingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -75,16 +83,60 @@ export default function CustomerOrderManagement() {
     };
   }, [router]);
 
+  async function handleConfirmPayment(order: CustomerOrder) {
+    setConfirmingPaymentId(order.id);
+    setPaymentNotice(null);
+    setPaymentError(null);
+    try {
+      await confirmStaffOrderPayment(order.id);
+      setOrders((current) =>
+        current.map((item) =>
+          item.id === order.id ? { ...item, payment_status: "paid" } : item,
+        ),
+      );
+      setPaymentNotice(`Payment confirmed for ${order.order_number}.`);
+    } catch (cause) {
+      setPaymentError(
+        cause instanceof Error ? cause.message : "Unable to confirm this payment.",
+      );
+    } finally {
+      setConfirmingPaymentId(null);
+    }
+  }
+
+  async function handleCompleteOrder(order: CustomerOrder) {
+    setCompletingOrderId(order.id);
+    setPaymentNotice(null);
+    setPaymentError(null);
+    try {
+      await completeStaffManagedOrder(order.id);
+      setOrders((current) =>
+        current.map((item) =>
+          item.id === order.id ? { ...item, status: "completed" } : item,
+        ),
+      );
+      setPaymentNotice(`Order ${order.order_number} marked completed.`);
+    } catch (cause) {
+      setPaymentError(
+        cause instanceof Error ? cause.message : "Unable to complete this order.",
+      );
+    } finally {
+      setCompletingOrderId(null);
+    }
+  }
+
   return (
     <section className={styles.page}>
       <p className={styles.eyebrow}>Management</p>
       <h1 className={styles.title}>Customer orders</h1>
       <p className={styles.description}>
-        Review customer orders and their automatically calculated GPS delivery estimates.
+        Review customer and in-store orders, delivery estimates, and payment status.
       </p>
 
       {loading && <p role="status">Loading customer orders…</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
+      {paymentError && <p className={styles.error} role="alert">{paymentError}</p>}
+      {paymentNotice && <p className={styles.notice} role="status">{paymentNotice}</p>}
 
       {!loading && !error && orders.length === 0 && (
         <div className={styles.empty}>There are no customer orders yet.</div>
@@ -95,7 +147,7 @@ export default function CustomerOrderManagement() {
           <article className={styles.order} key={order.id}>
             <header className={styles.orderHeader}>
               <div>
-                <h2>Order {order.id.slice(0, 8).toUpperCase()}</h2>
+                <h2>Order {order.order_number}</h2>
                 <p>{formatDate(order.created_at)}</p>
               </div>
               <span className={styles.status}>{order.status}</span>
@@ -103,9 +155,28 @@ export default function CustomerOrderManagement() {
 
             <dl className={styles.details}>
               <div><dt>Customer</dt><dd>{order.customer_name}</dd></div>
-              <div><dt>Email</dt><dd>{order.customer_email}</dd></div>
-              <div><dt>Phone</dt><dd>{order.customer_phone}</dd></div>
+              {order.customer_email && (
+                <div><dt>Email</dt><dd>{order.customer_email}</dd></div>
+              )}
+              {order.customer_phone && (
+                <div><dt>Phone</dt><dd>{order.customer_phone}</dd></div>
+              )}
               {order.whatsapp && <div><dt>WhatsApp</dt><dd>{order.whatsapp}</dd></div>}
+              <div>
+                <dt>Order type</dt>
+                <dd>{order.order_source === "staff" ? "In-store" : "Customer order"}</dd>
+              </div>
+              <div>
+                <dt>Payment</dt>
+                <dd>
+                  {order.payment_method === "online"
+                    ? "Online"
+                    : order.payment_method === "card"
+                      ? "Card"
+                      : "Cash"}{" "}
+                  · {order.payment_status}
+                </dd>
+              </div>
               <div>
                 <dt>Fulfilment</dt>
                 <dd>{order.fulfillment_method === "delivery" ? "Delivery" : "Collection"}</dd>
@@ -151,6 +222,30 @@ export default function CustomerOrderManagement() {
                 <span>Total</span>
                 <strong>{formatPrice(Number(order.total_amount))}</strong>
               </div>
+            )}
+            {order.order_source === "staff" &&
+              order.payment_method !== "online" &&
+              order.payment_status === "pending" && (
+                <button
+                  type="button"
+                  className={styles.confirmPayment}
+                  disabled={confirmingPaymentId !== null || completingOrderId !== null}
+                  onClick={() => void handleConfirmPayment(order)}
+                >
+                  {confirmingPaymentId === order.id
+                    ? "Confirming payment…"
+                    : "Confirm payment received"}
+                </button>
+              )}
+            {(order.status === "pending" || order.status === "confirmed") && (
+              <button
+                type="button"
+                className={styles.completeOrder}
+                disabled={confirmingPaymentId !== null || completingOrderId !== null}
+                onClick={() => void handleCompleteOrder(order)}
+              >
+                {completingOrderId === order.id ? "Updating order…" : "Mark order completed"}
+              </button>
             )}
           </article>
         ))}

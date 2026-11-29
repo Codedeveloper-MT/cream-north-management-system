@@ -27,13 +27,22 @@ export async function isLoggedIn(): Promise<boolean> {
   return data.session !== null;
 }
 
-export async function isStaffLoggedIn(): Promise<boolean> {
-  const { data, error } = await createClient().auth.getUser();
-  if (error) throw error;
+export function isAuthSessionMissingError(cause: unknown): boolean {
+  return cause instanceof Error && cause.name === "AuthSessionMissingError";
+}
 
+export async function isStaffLoggedIn(): Promise<boolean> {
+  const supabase = createClient();
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) return false;
+
+  const { data, error } = await supabase.auth.getUser();
+  if (isAuthSessionMissingError(error)) return false;
+  if (error) throw error;
   if (!data.user) return false;
 
-  const { data: staff, error: staffError } = await createClient()
+  const { data: staff, error: staffError } = await supabase
     .from("staff_profiles")
     .select("id")
     .eq("id", data.user.id)
