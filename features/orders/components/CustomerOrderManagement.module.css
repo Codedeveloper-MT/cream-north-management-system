@@ -1,0 +1,135 @@
+.page {
+  display: grid;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #0f6b66;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: -0.75rem 0 0;
+  color: #14213d;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.description {
+  margin: -0.5rem 0 0.5rem;
+  color: #5b6577;
+}
+
+.orders {
+  display: grid;
+  gap: 1rem;
+}
+
+.order,
+.empty {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d5dbe6;
+  border-radius: 12px;
+}
+
+.orderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.orderHeader h2 {
+  margin: 0;
+  color: #14213d;
+  font-size: 1.1rem;
+}
+
+.orderHeader p {
+  margin: 0.35rem 0 0;
+  color: #5b6577;
+  font-size: 0.8rem;
+}
+
+.status {
+  padding: 0.25rem 0.6rem;
+  color: #14532d;
+  background: #dcfce7;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+
+.details {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.details div,
+.items li,
+.amount {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.details dt {
+  flex: 0 0 7rem;
+  color: #5b6577;
+}
+
+.details dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.items {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  list-style: none;
+}
+
+.amount {
+  margin-top: 0.75rem;
+}
+
+.error,
+.notice,
+.empty {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.notice {
+  color: #14532d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.empty {
+  color: #5b6577;
+  border-style: dashed;
+}

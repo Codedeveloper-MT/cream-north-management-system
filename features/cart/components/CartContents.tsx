@@ -148,8 +148,8 @@ export default function CartContents() {
               Prices are shown as listed when each item was added.
             </p>
             <div className={styles.summaryActions}>
-              <Link href="/menu" className={styles.secondaryButton}>
-                Continue shopping
+              <Link href="/place-order" className={styles.secondaryButton}>
+                Continue to checkout
               </Link>
               <button type="button" className={styles.clearButton} onClick={() => update(clearCart)}>
                 Clear basket

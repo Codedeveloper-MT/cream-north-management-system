@@ -30,5 +30,23 @@ an active row in `public.staff_profiles` whose `id` matches their Supabase Auth
 user ID. Apply all Supabase migrations to create the profile tables and support
 the menu price and sale approval workflows.
 
+The customer checkout stores authenticated orders and snapshots approved menu
+prices. Customers can choose a local GPS-based delivery estimate using
+`max(R10, R5 + R5/km)`; the straight-line estimate may differ from driving
+distance. GPS coordinates are used in the browser and are not stored with the
+order. Successful orders receive a customer reference such as `CN123456789`.
+
+Online payments use Yoco's hosted Checkout API. Set `YOCO_SECRET_KEY` to a
+Yoco Checkout API secret key and `NEXT_PUBLIC_APP_URL` to the app's public
+origin. The secret key is only used by server routes and must never use a
+`NEXT_PUBLIC_` prefix.
+
+Set `SUPABASE_SERVICE_ROLE_KEY` and `YOCO_WEBHOOK_SECRET` on the server to
+record verified Yoco payment events. Register
+`https://<your-app-domain>/api/payments/yoco/webhook` in the Yoco Checkout API
+settings for the `payment.succeeded` and `payment.failed` events, then save the
+webhook secret as `YOCO_WEBHOOK_SECRET`. Use Yoco test keys during development;
+live keys require a verified domain in Yoco.
+
 To avoid confirmation emails during testing, turn off **Confirm email** in the
 hosted Supabase project's **Authentication → Providers → Email** settings.
