@@ -26,13 +26,20 @@ export default function ManagementDashboardPage() {
   const [showLoginSuccess, setShowLoginSuccess] = useState(false);
 
   useEffect(() => {
-    if (window.sessionStorage.getItem("staff-login-success") !== "true") return;
+    let hideTimeout: number | undefined;
+    const showTimeout = window.setTimeout(() => {
+      if (window.sessionStorage.getItem("staff-login-success") !== "true") return;
 
-    window.sessionStorage.removeItem("staff-login-success");
-    setShowLoginSuccess(true);
+      window.sessionStorage.removeItem("staff-login-success");
+      setShowLoginSuccess(true);
 
-    const timeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
-    return () => window.clearTimeout(timeout);
+      hideTimeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
+    }, 0);
+
+    return () => {
+      window.clearTimeout(showTimeout);
+      if (hideTimeout !== undefined) window.clearTimeout(hideTimeout);
+    };
   }, []);
 
   return (

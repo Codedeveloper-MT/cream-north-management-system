@@ -1,5 +1,5 @@
-import AuthRequired from "@/components/authForm/AuthRequired";
-import BookingForm from "@/components/BookingForm/BookingForm";
+import AuthRequired from "@/features/auth/components/AuthRequired";
+import BookingForm from "@/features/booking/components/BookingForm";
 
 export default function Booking() {
   return (

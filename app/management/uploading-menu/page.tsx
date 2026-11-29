@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import ProductManagement from "@/components/menu/ProductManagement";
+import ProductManagement from "@/features/menu/components/ProductManagement";
 import { createClient } from "@/lib/supabase/client";
 
 type StaffRole = "admin" | "staff";

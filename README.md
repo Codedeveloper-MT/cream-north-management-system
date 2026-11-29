@@ -1,42 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cream North Management System
 
-## Getting Started
+## Project structure
 
-First, run the development server:
+- `app/` contains Next.js App Router routes, layouts, and route-level styles.
+- `features/` contains domain-specific UI and services, grouped by feature such as
+  authentication, menu management, orders, and the customer cart.
+- `components/layout/` contains shared navigation, shell, breadcrumb, and footer
+  components.
+- `lib/` contains shared infrastructure, including the Supabase client.
+- `supabase/migrations/` contains database schema changes. Apply these migrations
+  to the Supabase project used by the app.
+
+## Development
+
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from
+your Supabase project to enable customer registration and sign-in. Customers
+sign in with email and password; the cellphone number collected during
+registration is saved as contact information only.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Staff use the same Supabase Auth flow as customers. Each staff member also needs
+an active row in `public.staff_profiles` whose `id` matches their Supabase Auth
+user ID. Apply all Supabase migrations to create the profile tables and support
+the menu price and sale approval workflows.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Supabase authentication
-
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project to enable customer registration and sign-in. Customers sign in with email and password; the cellphone number collected during registration is saved as contact information only. Apply all Supabase migrations to create `customer_profiles` and `staff_profiles` and migrate existing staff/customer records. To avoid confirmation emails during testing, turn off **Confirm email** in the hosted Supabase project's **Authentication → Providers → Email** settings. Email SMTP is not needed while confirmation is disabled.
-
-Staff sign in with their email and password through the same Supabase Auth flow as customers. To grant staff portal access, each staff member also needs an active row in `public.staff_profiles` whose `id` matches their Supabase Auth user ID. Apply all Supabase migrations; no server-only Supabase secret is needed for staff sign-in.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To avoid confirmation emails during testing, turn off **Confirm email** in the
+hosted Supabase project's **Authentication → Providers → Email** settings.

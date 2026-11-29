@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { StaffLoginForm } from "@/components/authForm/StaffLoginForm";
-import type { StaffLoginValues } from "@/components/authForm/StaffLoginForm";
-import { loginStaffWithPassword } from "@/lib/login";
+import { StaffLoginForm } from "@/features/auth/components/StaffLoginForm";
+import type { StaffLoginValues } from "@/features/auth/components/StaffLoginForm";
+import { loginStaffWithPassword } from "@/features/auth/services/login";
 
 export default function ManagementSystemPage() {
   const router = useRouter();

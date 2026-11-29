@@ -56,26 +56,6 @@
   background: #d99a19;
 }
 
-.empty {
-  padding: 2rem;
-  background: #fff;
-  border: 1px solid #e8e1d6;
-  border-radius: 0.75rem;
-  text-align: center;
-}
-
-.empty h2 {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.25rem;
-}
-
-.empty p {
-  margin: 0.6rem 0 0;
-  color: #78716c;
-  font-size: 0.9rem;
-}
-
 @media (max-width: 720px) {
   .heading {
     align-items: flex-start;

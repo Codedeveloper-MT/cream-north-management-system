@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ManagementNav } from "@/components/Navbar/ManagementNav/ManagementNav";
-import { ManagementFooter } from "@/components/Footer/ManagementFooter/ManagementFooter";
-import Sidebar from "@/components/Sidebar/Sidebar";
+import { ManagementNav } from "@/components/layout/ManagementNav";
+import { ManagementFooter } from "@/components/layout/ManagementFooter";
+import Sidebar from "@/components/layout/Sidebar";
 import styles from "@/app/management/management.module.css";
 
 export const metadata = {

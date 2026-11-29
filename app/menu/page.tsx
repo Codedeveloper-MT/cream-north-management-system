@@ -1,5 +1,5 @@
 import Link from "next/link";
-import StorefrontMenu from "@/components/menu/StorefrontMenu";
+import StorefrontMenu from "@/features/menu/components/StorefrontMenu";
 import styles from "./menu.module.css";
 
 export default function MenuPage() {

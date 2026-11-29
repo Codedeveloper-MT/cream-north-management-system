@@ -1,5 +1,5 @@
-import AuthRequired from "@/components/authForm/AuthRequired";
-import PlaceOrderForm from "@/components/PlaceOrder/PlaceOrderForm";
+import AuthRequired from "@/features/auth/components/AuthRequired";
+import PlaceOrderForm from "@/features/orders/components/PlaceOrderForm";
 
 export default function PlaceOrderPage() {
   return (

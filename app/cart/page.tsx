@@ -1,4 +1,4 @@
-import CartContents from "@/components/menu/CartContents";
+import CartContents from "@/features/cart/components/CartContents";
 import styles from "./cart.module.css";
 
 export default function Cart() {

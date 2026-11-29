@@ -1,4 +1,4 @@
-import TrackOrderForm from "@/components/TrackOrder/TrackOrderForm";
+import TrackOrderForm from "@/features/tracking/components/TrackOrderForm";
 
 export default function TrackOrderPage() {
   return <TrackOrderForm />;

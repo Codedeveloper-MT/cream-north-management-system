@@ -1,5 +1,5 @@
-import AuthRequired from "@/components/authForm/AuthRequired";
-import ProfileDetails from "@/components/Profile/ProfileDetails";
+import AuthRequired from "@/features/auth/components/AuthRequired";
+import ProfileDetails from "@/features/profile/components/ProfileDetails";
 
 export default function ProfilePage() {
   return (
