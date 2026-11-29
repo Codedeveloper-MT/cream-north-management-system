@@ -1,0 +1,266 @@
+.message,
+.empty,
+.error,
+.items,
+.summary {
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 0.75rem;
+}
+
+.message {
+  padding: 1.5rem;
+  color: #78716c;
+  text-align: center;
+}
+
+.empty {
+  padding: 1.25rem;
+}
+
+.empty p {
+  margin: 0 0 1rem;
+  color: #78716c;
+}
+
+.error {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  color: #a12a2a;
+  background: #fdecec;
+  border-color: #f4caca;
+}
+
+.error p {
+  margin: 0 0 0.75rem;
+}
+
+.error button,
+.removeButton,
+.clearButton {
+  padding: 0.4rem 0.6rem;
+  color: #a12a2a;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.items {
+  overflow: hidden;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #e8e1d6;
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.image,
+.imagePlaceholder {
+  width: 7rem;
+  height: 5.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.imagePlaceholder {
+  display: grid;
+  place-items: center;
+  color: #a8a29e;
+  background: #f5f0e8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.8rem;
+}
+
+.category {
+  margin: 0 0 0.2rem;
+  color: #b7791f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itemDetails h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+}
+
+.priceLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.regularPrice {
+  color: #78716c;
+  font-size: 0.85rem;
+}
+
+.saleBadge {
+  padding: 0.15rem 0.45rem;
+  color: #a12a2a;
+  background: #fdecec;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.itemControls {
+  display: grid;
+  justify-items: end;
+  gap: 0.45rem;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.quantity button {
+  width: 2rem;
+  height: 2rem;
+  color: #1c1917;
+  background: #f5f0e8;
+  border: 1px solid #e8e1d6;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quantity button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lineTotal {
+  font-variant-numeric: tabular-nums;
+}
+
+.removeButton {
+  padding: 0.15rem 0;
+  border: 0;
+  font-size: 0.75rem;
+}
+
+.summary {
+  margin-top: 1rem;
+  padding: 1.25rem;
+}
+
+.summary p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  color: #78716c;
+}
+
+.total {
+  margin-top: 0.8rem !important;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e8e1d6;
+  color: #1c1917 !important;
+  font-size: 1.1rem;
+}
+
+.priceNotice {
+  display: block !important;
+  margin-top: 0.75rem !important;
+  font-size: 0.78rem;
+}
+
+.summaryActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  color: #1c1917;
+  background: #eab83c;
+  border: 0;
+  border-radius: 0.45rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  background: #d99a19;
+}
+
+.secondaryButton {
+  background: #f5f0e8;
+}
+
+.clearButton {
+  color: #78716c;
+}
+
+.quantity button:focus-visible,
+.removeButton:focus-visible,
+.clearButton:focus-visible,
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.error button:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .item {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .image,
+  .imagePlaceholder {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .itemControls {
+    grid-column: 2;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .lineTotal {
+    justify-self: end;
+  }
+
+  .summaryActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

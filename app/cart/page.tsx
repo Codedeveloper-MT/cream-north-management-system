@@ -1,4 +1,4 @@
-import Link from "next/link";
+import CartContents from "@/components/menu/CartContents";
 import styles from "./cart.module.css";
 
 export default function Cart() {
@@ -9,12 +9,7 @@ export default function Cart() {
         Your basket
       </h1>
 
-      <div className={styles.empty}>
-        <p>Your basket is empty.</p>
-        <Link href="/menu" className={styles.button}>
-          Browse the menu
-        </Link>
-      </div>
+      <CartContents />
     </section>
   );
 }

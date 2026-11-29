@@ -1,0 +1,175 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 0.75rem;
+}
+
+.imageWrap {
+  position: relative;
+  aspect-ratio: 10 / 7;
+  overflow: hidden;
+  background: #f5f0e8;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagePlaceholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #a8a29e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+}
+
+.saleBadge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  color: #fff;
+  background: #a12a2a;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.details {
+  padding: 1rem;
+}
+
+.category {
+  margin: 0 0 0.35rem;
+  color: #b7791f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.productName {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: #78716c;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.promotionNote {
+  margin: 0.5rem 0 0;
+  color: #a12a2a;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.prices {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.regularPrice {
+  color: #78716c;
+  font-size: 0.9rem;
+}
+
+.price,
+.salePrice {
+  color: #1c1917;
+  font-size: 1.05rem;
+}
+
+.salePrice {
+  color: #a12a2a;
+}
+
+.addButton {
+  width: 100%;
+  min-height: 2.6rem;
+  margin-top: 1rem;
+  padding: 0.65rem 1rem;
+  color: #1c1917;
+  background: #eab83c;
+  border: 0;
+  border-radius: 0.45rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: #d99a19;
+}
+
+.addButton:focus-visible,
+.errorLink:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 2px;
+}
+
+.message,
+.error,
+.empty {
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.message,
+.empty p {
+  color: #78716c;
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: #a12a2a;
+  background: #fdecec;
+  border-color: #f4caca;
+}
+
+.errorLink {
+  color: inherit;
+  font-weight: 700;
+}
+
+.empty h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+}
+
+.empty p {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}
+
+.cartCount {
+  margin: 1rem 0 0;
+  color: #78716c;
+  font-size: 0.85rem;
+  text-align: right;
+}
