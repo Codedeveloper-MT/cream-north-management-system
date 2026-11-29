@@ -13,7 +13,12 @@ const sections = [
   {
     href: "/management/customer-orders",
     title: "Orders",
-    description: "Review customer orders when order storage is connected.",
+    description: "Review and manage customer orders.",
+  },
+  {
+    href: "/management/bookings",
+    title: "Bookings",
+    description: "Review event booking requests submitted by customers.",
   },
   {
     href: "/management/sales-summary",

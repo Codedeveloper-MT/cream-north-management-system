@@ -12,7 +12,7 @@ import {
 } from "@/features/cart/services/cart-storage";
 import { calculateDeliveryEstimate } from "@/features/orders/services/delivery-estimate";
 import type { DeliveryEstimate } from "@/features/orders/services/delivery-estimate";
-import OrderBasketSummary from "@/features/orders/components/OrderBasketSummary";
+import OrderCartSummary from "@/features/orders/components/OrderCartSummary";
 import OrderConfirmation from "@/features/orders/components/OrderConfirmation";
 import PlaceOrderDetails from "@/features/orders/components/PlaceOrderDetails";
 import type { Fulfillment, PlacedOrderSummary } from "@/features/orders/types";
@@ -213,7 +213,7 @@ export default function PlaceOrderForm() {
       try {
         clearCart();
       } catch {
-        setMessage("Your order was placed, but the saved basket could not be cleared.");
+        setMessage("Your order was placed, but the saved cart could not be cleared.");
       }
     } catch (cause) {
       setMessage(getOrderErrorMessage(cause));
@@ -261,7 +261,7 @@ export default function PlaceOrderForm() {
             onRetryLocation={requestDeliveryLocation}
             onSubmit={handleSubmit}
           />
-          <OrderBasketSummary
+          <OrderCartSummary
             items={items}
             fulfillment={fulfillment}
             address={address}

@@ -14,7 +14,7 @@ type Props = {
   error: string | null;
 };
 
-export default function OrderBasketSummary({
+export default function OrderCartSummary({
   items,
   fulfillment,
   address,
@@ -29,15 +29,15 @@ export default function OrderBasketSummary({
   );
 
   return (
-    <aside className={styles.panel} aria-label="Basket summary">
-      <h2 className={styles.basketTitle}>
-        Basket <span>{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+    <aside className={styles.panel} aria-label="Cart summary">
+      <h2 className={styles.cartTitle}>
+        Cart <span>{itemCount} {itemCount === 1 ? "item" : "items"}</span>
       </h2>
       {error && <p className={styles.message} role="alert">{error}</p>}
 
       {items.length === 0 ? (
         <p className={styles.empty}>
-          Your basket is empty. <Link href="/menu">Browse the menu</Link>
+          Your cart is empty. <Link href="/menu">Browse the menu</Link>
         </p>
       ) : (
         <ul className={styles.items}>

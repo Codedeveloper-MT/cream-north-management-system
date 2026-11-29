@@ -45,28 +45,40 @@ export async function isStaffLoggedIn(): Promise<boolean> {
 }
 
 export async function getCurrentProfile(): Promise<UserProfile | null> {
-  const { data, error } = await createClient().auth.getUser();
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.getUser();
   if (error) throw error;
   if (!data.user) return null;
 
   const metadata = data.user.user_metadata;
+  const { data: profile, error: profileError } = await supabase
+    .from("customer_profiles")
+    .select("full_name,email,phone_number")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (profileError) throw profileError;
+
   const name =
-    typeof metadata.full_name === "string"
+    profile?.full_name ||
+    (typeof metadata.full_name === "string"
       ? metadata.full_name
       : typeof metadata.name === "string"
         ? metadata.name
-        : "";
+        : "");
 
   return {
     name,
     email:
-      (typeof metadata.email === "string" ? metadata.email : null) ??
-      data.user.email ??
-      "",
+      data.user.email ||
+      profile?.email ||
+      (typeof metadata.email === "string"
+        ? metadata.email
+        : ""),
     phone:
-      (typeof metadata.phone === "string" ? metadata.phone : null) ??
-      data.user.phone ??
-      "",
+      profile?.phone_number ||
+      (typeof metadata.phone === "string"
+        ? metadata.phone
+        : data.user.phone ?? ""),
     createdAt: data.user.created_at ?? null,
   };
 }

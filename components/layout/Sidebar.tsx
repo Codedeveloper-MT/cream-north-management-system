@@ -50,6 +50,7 @@ const items: SidebarItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "dashboard", href: "/management/dashboard" },
   { key: "menu", label: "Menu", icon: "products", href: "/management/uploading-menu" },
   { key: "orders", label: "Orders", icon: "orders", href: "/management/customer-orders" },
+  { key: "bookings", label: "Bookings", icon: "orders", href: "/management/bookings" },
   { key: "sales", label: "Sales", icon: "sales", href: "/management/sales-summary" },
 ];
 

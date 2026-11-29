@@ -10,11 +10,11 @@ export default function MenuPage() {
           <p className={styles.eyebrow}>Cream North favourites</p>
           <h1 id="menu-title">Our menu</h1>
           <p className={styles.description}>
-            Browse our available menu items and add your favourites to the basket.
+            Browse our available menu items and add your favourites to the cart.
           </p>
         </div>
         <Link href="/cart" className={styles.cartLink}>
-          View basket
+          View cart
         </Link>
       </div>
 

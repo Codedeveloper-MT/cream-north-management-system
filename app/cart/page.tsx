@@ -6,7 +6,7 @@ export default function Cart() {
     <section className={styles.page} aria-labelledby="cart-title">
       <p className={styles.eyebrow}>Almost there</p>
       <h1 id="cart-title" className={styles.title}>
-        Your basket
+        Your cart
       </h1>
 
       <CartContents />

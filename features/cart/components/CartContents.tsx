@@ -22,7 +22,7 @@ function formatPrice(price: number): string {
 
 function getErrorMessage(cause: unknown): string {
   if (cause instanceof Error) return cause.message;
-  return "Unable to update your basket.";
+  return "Unable to update your cart.";
 }
 
 export default function CartContents() {
@@ -53,14 +53,14 @@ export default function CartContents() {
         <div className={styles.error} role="alert">
           <p>{error}</p>
           <button type="button" onClick={() => update(clearCart)}>
-            Clear saved basket
+            Clear saved cart
           </button>
         </div>
       )}
 
       {items.length === 0 ? (
         <div className={styles.empty}>
-          <p>Your basket is empty.</p>
+          <p>Your cart is empty.</p>
           <Link href="/menu" className={styles.primaryButton}>
             Browse the menu
           </Link>
@@ -135,7 +135,7 @@ export default function CartContents() {
             ))}
           </div>
 
-          <aside className={styles.summary} aria-label="Basket summary">
+          <aside className={styles.summary} aria-label="Cart summary">
             <p>
               <span>Items</span>
               <strong>{totalItems}</strong>
@@ -152,7 +152,7 @@ export default function CartContents() {
                 Continue to checkout
               </Link>
               <button type="button" className={styles.clearButton} onClick={() => update(clearCart)}>
-                Clear basket
+                Clear cart
               </button>
             </div>
           </aside>

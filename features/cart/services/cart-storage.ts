@@ -48,11 +48,11 @@ export function readCart(): CartItem[] {
   try {
     parsed = JSON.parse(storedValue);
   } catch {
-    throw new Error("Your saved basket could not be read. Clear it to start again.");
+    throw new Error("Your saved cart could not be read. Clear it to start again.");
   }
 
   if (!Array.isArray(parsed) || !parsed.every(isCartItem)) {
-    throw new Error("Your saved basket has invalid data. Clear it to start again.");
+    throw new Error("Your saved cart has invalid data. Clear it to start again.");
   }
 
   return parsed;
@@ -67,7 +67,7 @@ function readCartSnapshot(): CartSnapshot {
       error:
         cause instanceof Error
           ? cause.message
-          : "Unable to read your saved basket.",
+          : "Unable to read your saved cart.",
     };
   }
 }
@@ -107,7 +107,7 @@ export function addToCart(item: Omit<CartItem, "quantity">): void {
 
 export function updateCartQuantity(id: string, quantity: number): void {
   if (!Number.isInteger(quantity) || quantity < 1) {
-    throw new Error("Basket quantities must be at least one.");
+    throw new Error("Cart quantities must be at least one.");
   }
   saveCart(readCart().map((item) => (item.id === id ? { ...item, quantity } : item)));
 }

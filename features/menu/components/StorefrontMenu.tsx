@@ -119,7 +119,7 @@ export default function StorefrontMenu() {
       setCartActionError(null);
     } catch (cause) {
       setCartActionError(
-        getErrorMessage(cause, "Unable to add this product to your basket.")
+        getErrorMessage(cause, "Unable to add this product to your cart.")
       );
     }
   };
@@ -148,7 +148,7 @@ export default function StorefrontMenu() {
         <p className={styles.error} role="alert">
           {cartActionError ?? cart.error}{" "}
           <Link href="/cart" className={styles.errorLink}>
-            Open basket
+            Open cart
           </Link>
         </p>
       )}
@@ -206,7 +206,7 @@ export default function StorefrontMenu() {
                   className={styles.addButton}
                   onClick={() => handleAddToCart(product)}
                 >
-                  {addedProductId === product.id ? "Added to basket" : "Add to basket"}
+                  {addedProductId === product.id ? "Added to cart" : "Add to cart"}
                 </button>
               </div>
             </article>
@@ -214,7 +214,7 @@ export default function StorefrontMenu() {
         </div>
       )}
       <p className={styles.cartCount} aria-live="polite">
-        Basket: {cartCount} {cartCount === 1 ? "item" : "items"}
+        Cart: {cartCount} {cartCount === 1 ? "item" : "items"}
       </p>
     </>
   );
