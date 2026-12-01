@@ -25,11 +25,26 @@ function toCents(amount: number): number | null {
 }
 
 export async function POST(request: Request) {
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.ENABLE_YOCO_CHECKOUT !== "true"
+  ) {
+    return jsonError("Yoco checkout is disabled. Enable it when live payments are ready.", 503);
+  }
+
   const appUrlValue = process.env.NEXT_PUBLIC_APP_URL;
   const yocoSecretKey = process.env.YOCO_SECRET_KEY;
-  if (!appUrlValue || !yocoSecretKey) {
+  if (
+    !appUrlValue ||
+    !yocoSecretKey ||
+    !/^sk_(test|live)_/.test(yocoSecretKey) ||
+    /your_secret_key|placeholder|replace_me/i.test(yocoSecretKey)
+  ) {
     console.error("Yoco checkout is missing server configuration.");
-    return jsonError("Secure checkout is not configured. Please contact the store.", 500);
+    return jsonError(
+      "Secure checkout needs a Yoco Checkout API secret key starting with sk_test_ or sk_live_. Please contact the store.",
+      500,
+    );
   }
 
   let appUrl: URL;
@@ -42,18 +57,26 @@ export async function POST(request: Request) {
 
   const origin = request.headers.get("origin");
   let requestOrigin: string;
+  let requestUrl: URL;
   try {
     requestOrigin = origin ? new URL(origin).origin : "";
+    requestUrl = new URL(request.url);
   } catch {
     return jsonError("This checkout request is not allowed.", 403);
   }
 
+  const isLocalhost = (hostname: string) =>
+    hostname === "localhost" || hostname === "127.0.0.1";
+  const requestOriginIsSecure =
+    requestUrl.protocol === "https:" || isLocalhost(requestUrl.hostname);
+  const originMatchesApp = requestOrigin === appUrl.origin;
+  const originMatchesRequest =
+    requestOriginIsSecure && requestOrigin === requestUrl.origin;
+
   if (
-    (appUrl.protocol !== "https:" &&
-      appUrl.hostname !== "localhost" &&
-      appUrl.hostname !== "127.0.0.1") ||
+    (appUrl.protocol !== "https:" && !isLocalhost(appUrl.hostname)) ||
     !requestOrigin ||
-    requestOrigin !== appUrl.origin
+    (!originMatchesApp && !originMatchesRequest)
   ) {
     return jsonError("This checkout request is not allowed.", 403);
   }
@@ -175,21 +198,35 @@ export async function POST(request: Request) {
       }),
       cache: "no-store",
     });
-  } catch {
-    console.error("Unable to reach the Yoco Checkout API.");
-    return jsonError("Secure checkout is temporarily unavailable. Please try again.", 502);
+  } catch (cause) {
+    const reason =
+      cause instanceof Error ? `${cause.name}: ${cause.message}` : "Unknown fetch error";
+    console.error("Unable to reach the Yoco Checkout API.", reason);
+    return jsonError(
+      "Couldn't connect to Yoco securely. Please try again shortly.",
+      502,
+    );
   }
 
   let yocoResult: unknown;
   try {
     yocoResult = await yocoResponse.json();
   } catch {
-    console.error("Yoco returned an invalid checkout response.");
-    return jsonError("Secure checkout is temporarily unavailable. Please try again.", 502);
+    console.error("Yoco returned a non-JSON checkout response.", {
+      status: yocoResponse.status,
+      contentType: yocoResponse.headers.get("content-type"),
+    });
+    return jsonError("Yoco returned an unexpected response. Please try again shortly.", 502);
   }
 
   if (!yocoResponse.ok || !yocoResult || typeof yocoResult !== "object") {
     console.error("Yoco rejected checkout creation.", yocoResponse.status);
+    if (yocoResponse.status === 401 || yocoResponse.status === 403) {
+      return jsonError(
+        "Yoco rejected the server credentials. Check that a valid Checkout API secret key is configured.",
+        502,
+      );
+    }
     return jsonError("Yoco couldn't start secure checkout. Please try again.", 502);
   }
 

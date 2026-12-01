@@ -7,7 +7,7 @@ type YocoPaymentEvent = {
     amount?: unknown;
     currency?: unknown;
     status?: unknown;
-    metadata?: { checkoutId?: unknown };
+    metadata?: { checkoutId?: unknown; orderNumber?: unknown };
   };
 };
 
@@ -77,11 +77,18 @@ export async function POST(request: Request) {
   }
 
   const payload = event.payload;
-  const checkoutId = payload?.metadata?.checkoutId;
+  let checkoutId =
+    typeof payload?.metadata?.checkoutId === "string"
+      ? payload.metadata.checkoutId
+      : null;
+  const rawOrderNumber = payload?.metadata?.orderNumber;
+  const orderNumber =
+    typeof rawOrderNumber === "string" && /^CN\d{9}$/.test(rawOrderNumber)
+      ? rawOrderNumber
+      : null;
   if (
     !payload ||
-    typeof checkoutId !== "string" ||
-    !checkoutId ||
+    (!checkoutId && !orderNumber) ||
     typeof payload.amount !== "number" ||
     !Number.isSafeInteger(payload.amount) ||
     typeof payload.currency !== "string"
@@ -92,6 +99,29 @@ export async function POST(request: Request) {
   const supabase = createSupabaseClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+
+  if (!checkoutId) {
+    if (!orderNumber) {
+      return Response.json({ error: "Webhook payment details are invalid." }, { status: 400 });
+    }
+
+    const { data: order, error: orderError } = await supabase
+      .from("customer_orders")
+      .select("yoco_checkout_id")
+      .eq("order_number", orderNumber)
+      .maybeSingle();
+
+    if (orderError) {
+      console.error("Unable to find the order for a Yoco payment event.");
+      return Response.json({ error: "Payment event could not be matched." }, { status: 500 });
+    }
+    if (typeof order?.yoco_checkout_id !== "string" || !order.yoco_checkout_id) {
+      return Response.json({ error: "Payment checkout was not found." }, { status: 404 });
+    }
+
+    checkoutId = order.yoco_checkout_id;
+  }
+
   const { error } = await supabase.rpc("record_yoco_payment_result", {
     p_checkout_id: checkoutId,
     p_amount: payload.amount,

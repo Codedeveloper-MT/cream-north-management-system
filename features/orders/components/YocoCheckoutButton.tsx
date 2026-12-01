@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "@/features/orders/components/YocoCheckoutButton.module.css";
 
 type Props = {
@@ -23,10 +23,32 @@ export default function YocoCheckoutButton({
 }: Props) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const dialogTitleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const attemptId = useRef<string | null>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (dialogOpen && !dialog.open) dialog.showModal();
+    if (!dialogOpen && dialog.open) dialog.close();
+  }, [dialogOpen]);
 
   async function startCheckout() {
     if (starting) return;
+
+    const paymentWindow = window.open(
+      "about:blank",
+      "_blank",
+      "popup,width=480,height=720",
+    );
+    if (paymentWindow) {
+      paymentWindow.opener = null;
+      paymentWindow.document.title = "Connecting to Yoco";
+      paymentWindow.document.body.textContent = "Connecting to Yoco secure checkout…";
+    }
 
     setStarting(true);
     setError(null);
@@ -62,8 +84,14 @@ export default function YocoCheckoutButton({
         throw new Error("Yoco returned an invalid secure checkout link.");
       }
 
-      window.location.assign(checkoutUrl.toString());
+      if (paymentWindow && !paymentWindow.closed) {
+        paymentWindow.location.assign(checkoutUrl.toString());
+        setDialogOpen(false);
+      } else {
+        window.location.assign(checkoutUrl.toString());
+      }
     } catch (cause) {
+      if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
       setError(
         cause instanceof Error
           ? cause.message
@@ -79,13 +107,60 @@ export default function YocoCheckoutButton({
       <button
         className={className}
         type="button"
-        onClick={() => void startCheckout()}
+        onClick={() => {
+          setError(null);
+          setDialogOpen(true);
+        }}
         disabled={starting}
+        aria-haspopup="dialog"
       >
-        {starting
-          ? "Connecting to Yoco…"
-          : `Pay ${formatPrice(amount)} securely with Yoco`}
+        Pay {formatPrice(amount)} securely with Yoco
       </button>
+      <dialog
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-labelledby={dialogTitleId}
+        onClose={() => setDialogOpen(false)}
+      >
+        <div className={styles.dialogHeader}>
+          <h2 id={dialogTitleId}>Choose payment method</h2>
+          <button
+            type="button"
+            className={styles.closeButton}
+            aria-label="Close payment options"
+            onClick={() => setDialogOpen(false)}
+            disabled={starting}
+          >
+            ×
+          </button>
+        </div>
+        <div className={styles.dialogBody}>
+          <p className={styles.dialogDescription}>
+            Select how you&apos;d like to pay for your order.
+          </p>
+          <div className={styles.cardMethod}>
+            <span className={styles.cardIcon} aria-hidden="true">▰</span>
+            <span className={styles.cardDetails}>
+              <strong>Credit or debit card</strong>
+              <small>Visa · Mastercard</small>
+            </span>
+            <span className={styles.selectedMark} aria-label="Selected">✓</span>
+          </div>
+          <p className={styles.secureNote}>
+            Card details are entered securely on Yoco&apos;s payment page. We never see or store your card details.
+          </p>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <button
+            className={styles.payButton}
+            type="button"
+            onClick={() => void startCheckout()}
+            disabled={starting}
+          >
+            {starting ? "Connecting to Yoco…" : `Pay ${formatPrice(amount)}`}
+          </button>
+          <p className={styles.poweredBy}>Secure payments by <strong>Yoco</strong></p>
+        </div>
+      </dialog>
     </>
   );
 }

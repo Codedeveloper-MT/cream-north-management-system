@@ -1,5 +1,12 @@
 import { createClient } from "@/lib/supabase/client";
 
+export type CustomerOrderStatus =
+  | "pending"
+  | "confirmed"
+  | "ready"
+  | "completed"
+  | "cancelled";
+
 export type CustomerOrderItem = {
   id: string;
   item_name: string;
@@ -17,7 +24,7 @@ export type CustomerOrder = {
   whatsapp: string | null;
   fulfillment_method: "delivery" | "collection";
   delivery_address: string | null;
-  status: string;
+  status: CustomerOrderStatus;
   payment_status: "unpaid" | "pending" | "paid" | "failed";
   payment_method: "online" | "card" | "cash";
   order_source: "customer" | "staff";
@@ -28,6 +35,25 @@ export type CustomerOrder = {
   created_at: string;
   customer_order_items: CustomerOrderItem[];
 };
+
+export function isCustomerOrderStatus(value: string): value is CustomerOrderStatus {
+  return ["pending", "confirmed", "ready", "completed", "cancelled"].includes(value);
+}
+
+export function getCustomerOrderStatusLabel(status: CustomerOrderStatus): string {
+  switch (status) {
+    case "pending":
+      return "Received";
+    case "confirmed":
+      return "Preparing";
+    case "ready":
+      return "Ready";
+    case "completed":
+      return "Collected";
+    case "cancelled":
+      return "Cancelled";
+  }
+}
 
 export async function getCustomerOrders(): Promise<CustomerOrder[]> {
   const { data, error } = await createClient()

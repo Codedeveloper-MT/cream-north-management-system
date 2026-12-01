@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import type { CustomerOrderStatus } from "@/features/orders/services/customer-orders";
 
 export type StaffPaymentMethod = "card" | "cash";
 
@@ -53,6 +54,18 @@ export async function createStaffOrder(input: {
 export async function confirmStaffOrderPayment(orderId: string): Promise<void> {
   const { error } = await createClient().rpc("confirm_staff_order_payment", {
     p_order_id: orderId,
+  });
+
+  if (error) throw error;
+}
+
+export async function updateStaffCustomerOrderStatus(
+  orderId: string,
+  status: CustomerOrderStatus,
+): Promise<void> {
+  const { error } = await createClient().rpc("set_staff_customer_order_status", {
+    p_order_id: orderId,
+    p_status: status,
   });
 
   if (error) throw error;

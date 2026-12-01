@@ -37,8 +37,10 @@ function formatTrend(current: number, previous: number) {
 }
 
 function getOrderStatus(status: string): string {
+  if (status === "pending") return "Received";
+  if (status === "confirmed") return "Preparing";
+  if (status === "ready") return "Ready";
   if (status === "completed") return "Collected";
-  if (status === "pending" || status === "confirmed") return "In progress";
   return status.replaceAll("_", " ");
 }
 

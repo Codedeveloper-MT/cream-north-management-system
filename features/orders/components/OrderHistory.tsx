@@ -3,10 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  getCustomerOrderStatusLabel,
   getCustomerOrders,
   type CustomerOrder,
 } from "@/features/orders/services/customer-orders";
-import YocoCheckoutButton from "@/features/orders/components/YocoCheckoutButton";
+import PaymentCheckoutButton from "@/features/orders/components/PaymentCheckoutButton";
 import styles from "@/features/orders/components/OrderHistory.module.css";
 
 function formatPrice(price: number): string {
@@ -98,7 +99,9 @@ export default function OrderHistory() {
                   timeStyle: "short",
                 }).format(new Date(order.created_at))}</p>
               </div>
-              <span className={styles.status}>{order.status}</span>
+              <span className={styles.status}>
+                {getCustomerOrderStatusLabel(order.status)}
+              </span>
             </header>
             <p className={styles.fulfillment}>
               {order.fulfillment_method === "delivery" ? "Delivery" : "Collection"}
@@ -116,7 +119,7 @@ export default function OrderHistory() {
               order.status !== "cancelled" &&
               order.total_amount !== null && (
                 <div className={styles.payOrder}>
-                  <YocoCheckoutButton
+                  <PaymentCheckoutButton
                     orderNumber={order.order_number}
                     amount={Number(order.total_amount)}
                     className={styles.payButton}

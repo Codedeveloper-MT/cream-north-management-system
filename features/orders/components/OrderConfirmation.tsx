@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { PlacedOrderSummary } from "@/features/orders/types";
 import { formatPrice } from "@/features/orders/format-price";
-import YocoCheckoutButton from "@/features/orders/components/YocoCheckoutButton";
+import PaymentCheckoutButton from "@/features/orders/components/PaymentCheckoutButton";
 import styles from "@/features/orders/components/PlaceOrderForm.module.css";
 
 type Props = {
@@ -60,12 +60,9 @@ export default function OrderConfirmation({
         </p>
       </section>
 
-      <section className={styles.paymentPanel} aria-label="Secure payment">
-        <p className={styles.paymentNote}>
-          Continue to Yoco&apos;s secure hosted checkout to pay. Your card details are handled by Yoco.
-        </p>
+      <section className={styles.paymentPanel} aria-label="Payment options">
         {message && <p className={styles.message} role="alert">{message}</p>}
-        <YocoCheckoutButton
+        <PaymentCheckoutButton
           orderNumber={orderNumber}
           amount={total}
           className={styles.submit}

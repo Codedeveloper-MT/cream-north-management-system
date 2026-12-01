@@ -4,14 +4,24 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getCustomerOrders,
+  isCustomerOrderStatus,
   type CustomerOrder,
+  type CustomerOrderStatus,
 } from "@/features/orders/services/customer-orders";
 import {
-  completeStaffManagedOrder,
   confirmStaffOrderPayment,
+  updateStaffCustomerOrderStatus,
 } from "@/features/orders/services/staff-orders";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/features/orders/components/CustomerOrderManagement.module.css";
+
+const ORDER_STATUSES: { value: CustomerOrderStatus; label: string }[] = [
+  { value: "pending", label: "Received" },
+  { value: "confirmed", label: "Preparing" },
+  { value: "ready", label: "Ready" },
+  { value: "completed", label: "Collected" },
+  { value: "cancelled", label: "Cancelled" },
+];
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-ZA", {
@@ -20,11 +30,16 @@ function formatPrice(price: number): string {
   }).format(price);
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("en-ZA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+function getStatusLabel(status: CustomerOrderStatus): string {
+  return ORDER_STATUSES.find((item) => item.value === status)?.label ?? status;
+}
+
+function getStatusClass(status: CustomerOrderStatus): string {
+  return styles[`status${status[0].toUpperCase()}${status.slice(1)}`];
+}
+
+function formatContact(value: string | null | undefined): string {
+  return value?.trim() || "—";
 }
 
 export default function CustomerOrderManagement() {
@@ -32,10 +47,10 @@ export default function CustomerOrderManagement() {
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<string | null>(null);
-  const [completingOrderId, setCompletingOrderId] = useState<string | null>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -83,10 +98,34 @@ export default function CustomerOrderManagement() {
     };
   }, [router]);
 
+  async function handleStatusChange(order: CustomerOrder, status: CustomerOrderStatus) {
+    setUpdatingStatusId(order.id);
+    setActionNotice(null);
+    setActionError(null);
+    setOrders((current) =>
+      current.map((item) => (item.id === order.id ? { ...item, status } : item)),
+    );
+    try {
+      await updateStaffCustomerOrderStatus(order.id, status);
+      setActionNotice(`Order ${order.order_number} updated to ${getStatusLabel(status)}.`);
+    } catch (cause) {
+      setOrders((current) =>
+        current.map((item) =>
+          item.id === order.id ? { ...item, status: order.status } : item,
+        ),
+      );
+      setActionError(
+        cause instanceof Error ? cause.message : "Unable to update this order status.",
+      );
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  }
+
   async function handleConfirmPayment(order: CustomerOrder) {
     setConfirmingPaymentId(order.id);
-    setPaymentNotice(null);
-    setPaymentError(null);
+    setActionNotice(null);
+    setActionError(null);
     try {
       await confirmStaffOrderPayment(order.id);
       setOrders((current) =>
@@ -94,9 +133,9 @@ export default function CustomerOrderManagement() {
           item.id === order.id ? { ...item, payment_status: "paid" } : item,
         ),
       );
-      setPaymentNotice(`Payment confirmed for ${order.order_number}.`);
+      setActionNotice(`Payment confirmed for ${order.order_number}.`);
     } catch (cause) {
-      setPaymentError(
+      setActionError(
         cause instanceof Error ? cause.message : "Unable to confirm this payment.",
       );
     } finally {
@@ -104,152 +143,103 @@ export default function CustomerOrderManagement() {
     }
   }
 
-  async function handleCompleteOrder(order: CustomerOrder) {
-    setCompletingOrderId(order.id);
-    setPaymentNotice(null);
-    setPaymentError(null);
-    try {
-      await completeStaffManagedOrder(order.id);
-      setOrders((current) =>
-        current.map((item) =>
-          item.id === order.id ? { ...item, status: "completed" } : item,
-        ),
-      );
-      setPaymentNotice(`Order ${order.order_number} marked completed.`);
-    } catch (cause) {
-      setPaymentError(
-        cause instanceof Error ? cause.message : "Unable to complete this order.",
-      );
-    } finally {
-      setCompletingOrderId(null);
-    }
-  }
-
   return (
     <section className={styles.page}>
-      <p className={styles.eyebrow}>Management</p>
       <h1 className={styles.title}>Customer orders</h1>
-      <p className={styles.description}>
-        Review customer and in-store orders, delivery estimates, and payment status.
-      </p>
+      <p className={styles.description}>Review new orders and update their progress.</p>
 
       {loading && <p role="status">Loading customer orders…</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {paymentError && <p className={styles.error} role="alert">{paymentError}</p>}
-      {paymentNotice && <p className={styles.notice} role="status">{paymentNotice}</p>}
+      {actionError && <p className={styles.error} role="alert">{actionError}</p>}
+      {actionNotice && <p className={styles.notice} role="status">{actionNotice}</p>}
 
       {!loading && !error && orders.length === 0 && (
         <div className={styles.empty}>There are no customer orders yet.</div>
       )}
 
-      <div className={styles.orders}>
-        {orders.map((order) => (
-          <article className={styles.order} key={order.id}>
-            <header className={styles.orderHeader}>
-              <div>
-                <h2>Order {order.order_number}</h2>
-                <p>{formatDate(order.created_at)}</p>
-              </div>
-              <span className={styles.status}>{order.status}</span>
-            </header>
-
-            <dl className={styles.details}>
-              <div><dt>Customer</dt><dd>{order.customer_name}</dd></div>
-              {order.customer_email && (
-                <div><dt>Email</dt><dd>{order.customer_email}</dd></div>
-              )}
-              {order.customer_phone && (
-                <div><dt>Phone</dt><dd>{order.customer_phone}</dd></div>
-              )}
-              {order.whatsapp && <div><dt>WhatsApp</dt><dd>{order.whatsapp}</dd></div>}
-              <div>
-                <dt>Order type</dt>
-                <dd>{order.order_source === "staff" ? "In-store" : "Customer order"}</dd>
-              </div>
-              <div>
-                <dt>Payment</dt>
-                <dd>
-                  {order.payment_method === "online"
-                    ? "Online"
-                    : order.payment_method === "card"
-                      ? "Card"
-                      : "Cash"}{" "}
-                  · {order.payment_status}
-                </dd>
-              </div>
-              <div>
-                <dt>Fulfilment</dt>
-                <dd>{order.fulfillment_method === "delivery" ? "Delivery" : "Collection"}</dd>
-              </div>
-              {order.delivery_address && <div><dt>Address</dt><dd>{order.delivery_address}</dd></div>}
-            </dl>
-
-            <ul className={styles.items}>
-              {order.customer_order_items.map((item) => (
-                <li key={item.id}>
-                  <span>{item.item_name} × {item.quantity}</span>
-                  <strong>{formatPrice(Number(item.line_total))}</strong>
-                </li>
+      {!loading && !error && orders.length > 0 && (
+        <div className={styles.tableWrap}>
+          <table className={styles.orderTable}>
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer &amp; contact</th>
+                <th scope="col">Items</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col">Update status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <td className={styles.orderNumber}>{order.order_number}</td>
+                  <td>
+                    <div className={styles.contact}>
+                      <strong>{formatContact(order.customer_name)}</strong>
+                      <span>Phone: {formatContact(order.customer_phone)}</span>
+                      <span>WhatsApp: {formatContact(order.whatsapp)}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <ul className={styles.items}>
+                      {order.customer_order_items.map((item) => (
+                        <li key={item.id}>{item.item_name} × {item.quantity}</li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td className={styles.total}>
+                    {order.total_amount === null
+                      ? "Pending"
+                      : formatPrice(Number(order.total_amount))}
+                  </td>
+                  <td>
+                    <span className={`${styles.status} ${getStatusClass(order.status)}`}>
+                      {getStatusLabel(order.status)}
+                    </span>
+                  </td>
+                  <td>
+                    <div className={styles.actions}>
+                      <select
+                        aria-label={`Update status for order ${order.order_number}`}
+                        className={styles.statusSelect}
+                        value={order.status}
+                        disabled={updatingStatusId !== null || confirmingPaymentId !== null}
+                        onChange={(event) => {
+                          const status = event.target.value;
+                          if (isCustomerOrderStatus(status)) {
+                            void handleStatusChange(order, status);
+                          }
+                        }}
+                      >
+                        {ORDER_STATUSES.map((status) => (
+                          <option key={status.value} value={status.value}>
+                            {status.label}
+                          </option>
+                        ))}
+                      </select>
+                      {order.order_source === "staff" &&
+                        order.payment_method !== "online" &&
+                        order.payment_status === "pending" && (
+                          <button
+                            type="button"
+                            className={styles.confirmPayment}
+                            disabled={confirmingPaymentId !== null || updatingStatusId !== null}
+                            onClick={() => void handleConfirmPayment(order)}
+                          >
+                            {confirmingPaymentId === order.id
+                              ? "Confirming…"
+                              : "Confirm payment"}
+                          </button>
+                        )}
+                    </div>
+                  </td>
+                </tr>
               ))}
-            </ul>
-
-            <div className={styles.amount}>
-              <span>Items subtotal</span>
-              <strong>{formatPrice(Number(order.subtotal))}</strong>
-            </div>
-            {order.fulfillment_method === "delivery" && (
-              <>
-                <div className={styles.amount}>
-                  <span>GPS distance estimate</span>
-                  <strong>
-                    {order.delivery_distance_km === null
-                      ? "Unavailable"
-                      : `${Number(order.delivery_distance_km).toFixed(2)} km`}
-                  </strong>
-                </div>
-                <div className={styles.amount}>
-                  <span>Calculated delivery fee</span>
-                  <strong>
-                    {order.delivery_fee === null
-                      ? "Not calculated"
-                      : formatPrice(Number(order.delivery_fee))}
-                  </strong>
-                </div>
-              </>
-            )}
-            {order.total_amount !== null && (
-              <div className={styles.amount}>
-                <span>Total</span>
-                <strong>{formatPrice(Number(order.total_amount))}</strong>
-              </div>
-            )}
-            {order.order_source === "staff" &&
-              order.payment_method !== "online" &&
-              order.payment_status === "pending" && (
-                <button
-                  type="button"
-                  className={styles.confirmPayment}
-                  disabled={confirmingPaymentId !== null || completingOrderId !== null}
-                  onClick={() => void handleConfirmPayment(order)}
-                >
-                  {confirmingPaymentId === order.id
-                    ? "Confirming payment…"
-                    : "Confirm payment received"}
-                </button>
-              )}
-            {(order.status === "pending" || order.status === "confirmed") && (
-              <button
-                type="button"
-                className={styles.completeOrder}
-                disabled={confirmingPaymentId !== null || completingOrderId !== null}
-                onClick={() => void handleCompleteOrder(order)}
-              >
-                {completingOrderId === order.id ? "Updating order…" : "Mark order completed"}
-              </button>
-            )}
-          </article>
-        ))}
-      </div>
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
