@@ -1,3 +1,11 @@
+.page {
+  display: grid;
+  min-height: clamp(28rem, calc(100svh - 12rem), 48rem);
+  box-sizing: border-box;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
 .card {
   --ink: #292524;
   --muted: #57534e;
@@ -19,6 +27,16 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgb(41 37 36 / 8%);
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 1.5rem 1rem;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
 }
 
 .title {

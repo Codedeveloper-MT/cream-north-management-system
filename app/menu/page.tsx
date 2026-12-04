@@ -1,4 +1,3 @@
-import Link from "next/link";
 import StorefrontMenu from "@/features/menu/components/StorefrontMenu";
 import styles from "./menu.module.css";
 
@@ -13,9 +12,6 @@ export default function MenuPage() {
             Browse our available menu items and add your favourites to the cart.
           </p>
         </div>
-        <Link href="/cart" className={styles.cartLink}>
-          View cart
-        </Link>
       </div>
 
       <StorefrontMenu />

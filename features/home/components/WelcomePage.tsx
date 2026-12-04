@@ -4,21 +4,29 @@ import styles from "@/features/home/components/Welcomepage.module.css";
 
 export default function Welcomepage() {
   return (
-    <main className={styles.hero}>
+    <section className={styles.hero} aria-labelledby="welcome-title">
       <div className={styles.content}>
-        <h1 className={styles.title}>
-          Choose your favourites, place your order and track it until it is
-          ready for collection.
+        <p className={styles.badge}>Order ahead, enjoy every bite</p>
+        <h1 id="welcome-title" className={styles.title}>
+          Your next favourite treat is waiting.
         </h1>
-        <Link href="/place-order" className={styles.cta}>
-          Place an order
-        </Link>
-    
+        <p className={styles.subtitle}>
+          Explore the menu, add your favourites to the cart, and choose
+          collection or delivery when you check out.
+        </p>
+        <div className={styles.actions}>
+          <Link href="/menu" className={styles.cta}>
+            Browse the menu
+          </Link>
+          <Link href="/track-order" className={styles.secondaryCta}>
+            Track an order
+          </Link>
+        </div>
       </div>
 
       <div className={styles.slideshowWrap}>
         <Slideshow />
       </div>
-    </main>
+    </section>
   );
 }

@@ -55,6 +55,8 @@ export default function StorefrontMenu() {
   const [error, setError] = useState<string | null>(null);
   const [cartActionError, setCartActionError] = useState<string | null>(null);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const cart = useSyncExternalStore(
     subscribeToCart,
     getCartSnapshot,
@@ -125,6 +127,32 @@ export default function StorefrontMenu() {
   };
 
   const cartCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+  const cartTotal = cart.items.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
+  const categories = Array.from(
+    new Set(
+      products
+        .map((product) => product.category?.trim())
+        .filter((category): category is string => Boolean(category)),
+    ),
+  );
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleProducts = products.filter((product) => {
+    const matchesCategory =
+      selectedCategory === null || product.category?.trim() === selectedCategory;
+    const searchableText = [
+      product.name,
+      product.category ?? "",
+      product.note ?? "",
+      product.promotion_note ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return matchesCategory && searchableText.includes(normalizedQuery);
+  });
 
   if (loading) {
     return (
@@ -152,14 +180,83 @@ export default function StorefrontMenu() {
           </Link>
         </p>
       )}
+      <section className={styles.cartSummary} aria-label="Your cart">
+        <p aria-live="polite">
+          {cartCount === 0
+            ? "Your cart is empty."
+            : `${cartCount} ${cartCount === 1 ? "item" : "items"} in your cart`}
+        </p>
+        <strong>{formatPrice(cartTotal)}</strong>
+        <Link href="/cart" className={styles.viewCart}>
+          View cart
+        </Link>
+      </section>
       {products.length === 0 ? (
         <div className={styles.empty}>
           <h2>The menu is being updated</h2>
           <p>Please check back soon to see what&apos;s available.</p>
         </div>
       ) : (
-        <div className={styles.grid}>
-          {products.map((product) => (
+        <>
+          <div className={styles.browseTools}>
+            <label className={styles.searchField}>
+              <span>Search the menu</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by item or description"
+              />
+            </label>
+            {categories.length > 0 && (
+              <div className={styles.categoryFilters} role="group" aria-label="Filter by category">
+                <span className={styles.filterLabel}>Category</span>
+                <div className={styles.filterButtons}>
+                  <button
+                    type="button"
+                    aria-pressed={selectedCategory === null}
+                    className={selectedCategory === null ? styles.filterActive : styles.filter}
+                    onClick={() => setSelectedCategory(null)}
+                  >
+                    All
+                  </button>
+                  {categories.map((category) => (
+                    <button
+                      type="button"
+                      key={category}
+                      aria-pressed={selectedCategory === category}
+                      className={selectedCategory === category ? styles.filterActive : styles.filter}
+                      onClick={() => setSelectedCategory(category)}
+                    >
+                      {category}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className={styles.resultCount} aria-live="polite">
+              Showing {visibleProducts.length} of {products.length} items
+            </p>
+          </div>
+
+          {visibleProducts.length === 0 ? (
+            <div className={styles.empty}>
+              <h2>No menu items match</h2>
+              <p>Try a different search or category.</p>
+              <button
+                type="button"
+                className={styles.clearFilters}
+                onClick={() => {
+                  setQuery("");
+                  setSelectedCategory(null);
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {visibleProducts.map((product) => (
             <article className={styles.card} key={product.id}>
               <div className={styles.imageWrap}>
                 {product.imageUrl ? (
@@ -211,11 +308,10 @@ export default function StorefrontMenu() {
               </div>
             </article>
           ))}
-        </div>
+            </div>
+          )}
+        </>
       )}
-      <p className={styles.cartCount} aria-live="polite">
-        Cart: {cartCount} {cartCount === 1 ? "item" : "items"}
-      </p>
     </>
   );
 }

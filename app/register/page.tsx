@@ -1,9 +1,10 @@
 import {RegisterForm} from "@/features/auth/components/RegisterForm";
+import styles from "@/features/auth/components/auth.module.css";
 
 export default function RegisterPage() {
   return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "1rem" }}>
+    <div className={styles.page}>
       <RegisterForm />
-    </main>
+    </div>
   );
 }

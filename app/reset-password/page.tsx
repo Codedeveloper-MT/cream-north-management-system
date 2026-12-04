@@ -1,9 +1,10 @@
 import { ResetPasswordForm } from "@/features/auth/components/ResetPasswordForm";
+import styles from "@/features/auth/components/auth.module.css";
 
 export default function ResetPasswordPage() {
   return (
-    <main className="grid min-h-screen place-items-center p-4">
+    <div className={styles.page}>
       <ResetPasswordForm />
-    </main>
+    </div>
   );
 }

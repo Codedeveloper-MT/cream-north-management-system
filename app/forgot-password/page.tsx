@@ -1,9 +1,10 @@
 import { ForgetPasswordForm } from "@/features/auth/components/ForgetPasswordForm";
+import styles from "@/features/auth/components/auth.module.css";
 
 export default function ForgotPasswordPage() {
   return (
-    <main className="grid min-h-screen place-items-center p-4">
+    <div className={styles.page}>
       <ForgetPasswordForm />
-    </main>
+    </div>
   );
 }

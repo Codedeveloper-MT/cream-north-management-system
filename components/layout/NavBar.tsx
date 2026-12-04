@@ -10,9 +10,14 @@ import { useAuth } from "@/features/auth/components/AuthProvider";
 const publicLinks = [
   { href: "/menu", label: "Menu" },
   { href: "/track-order", label: "Track Orders" },
-  { href: "/cart", label: "My Cart" },
   { href: "/booking", label: "Bookings" },
   { href: "/my-account", label: "My Account" },
+];
+
+const authenticatedLinks = [
+  ...publicLinks.filter(({ href }) => href !== "/my-account"),
+  { href: "/order", label: "My Orders" },
+  { href: "/profile", label: "My Profile" },
 ];
 
 export default function NavBar() {
@@ -23,14 +28,7 @@ export default function NavBar() {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const links = authenticated
-    ? [
-        ...publicLinks.slice(0, 3),
-        { href: "/place-order", label: "Place Order" },
-        publicLinks[3],
-        { href: "/profile", label: "My Profile" },
-      ]
-    : publicLinks;
+  const links = authenticated ? authenticatedLinks : publicLinks;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -76,6 +74,7 @@ export default function NavBar() {
                 className={`${styles.link} ${
                   pathname === href ? styles.active : ""
                 }`}
+                aria-current={pathname === href ? "page" : undefined}
               >
                 {label}
               </Link>
@@ -96,6 +95,7 @@ export default function NavBar() {
         </ul>
 
         <button
+          type="button"
           className={styles.toggle}
           onClick={() => setOpen((o) => !o)}
           aria-label="Toggle menu"

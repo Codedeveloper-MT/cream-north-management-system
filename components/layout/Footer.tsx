@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.topRow}>
         <span className={styles.brandText}>
-          CREAM NORTH<span className={styles.accent}>NORTH</span>
+          CREAM <span className={styles.accent}>NORTH</span>
         </span>
         <p className={styles.tagline}>The Kasi Ice Cream</p>
       </div>
