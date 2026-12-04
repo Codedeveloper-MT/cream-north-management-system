@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import "@/features/menu/components/ProductManagement.css";
+import "@/theme/features/menu/components/ProductManagement.css";
 import Image from "next/image";
 
 // Change this if your products live in a different table.
@@ -60,7 +60,6 @@ export interface Product {
 interface Props {
   supabase: SupabaseClient;
   userId: string;
-  role: "admin" | "staff";
   storeName?: string;
   /** Use this to show a pending count on the sidebar. */
   onPendingCount?: (count: number) => void;
@@ -70,7 +69,7 @@ type ModalState = { mode: "add" } | { mode: "edit"; item: Product } | null;
 type Filter = "all" | ProductStatus;
 
 const STATUS_LABEL: Record<ProductStatus, string> = {
-  pending: "Pending approval",
+  pending: "Pending owner approval",
   approved: "Approved",
   rejected: "Rejected",
 };
@@ -78,11 +77,9 @@ const STATUS_LABEL: Record<ProductStatus, string> = {
 export default function ProductManagement({
   supabase,
   userId,
-  role,
   storeName = "Cream North",
   onPendingCount,
 }: Props) {
-  const isAdmin = role === "admin";
   const [items, setItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,13 +88,13 @@ export default function ProductManagement({
   const [filter, setFilter] = useState<Filter>("all");
   const [modal, setModal] = useState<ModalState>(null);
   const [saving, setSaving] = useState(false);
+  const [resubmittingItemId, setResubmittingItemId] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", category: "", price: "", note: "" });
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
 
   const load = useCallback(async () => {
-    // RLS decides what comes back: admin gets everything, staff get approved
-    // items plus their own submissions.
+    // Row-level security controls which products this staff account can see.
     const { data, error } = await supabase
       .from(TABLE)
       .select("id,name,category,images,note,price,is_available,status,rejection_reason,created_by")
@@ -245,19 +242,16 @@ export default function ProductManagement({
           ? await supabase.from(TABLE).insert({
               ...fieldsWithImages,
               created_by: userId,
-              // Staff items start as pending; admin items go live straight away.
-              status: isAdmin ? "approved" : "pending",
+              status: "pending",
             })
           : await supabase
               .from(TABLE)
               .update(
-                isAdmin
-                  ? fieldsWithImages
-                  : {
-                      ...fieldsWithImages,
-                      status: "pending",
-                      rejection_reason: null,
-                    }
+                {
+                  ...fieldsWithImages,
+                  status: "pending",
+                  rejection_reason: null,
+                }
               )
               .eq("id", modal.item.id);
 
@@ -310,21 +304,13 @@ export default function ProductManagement({
     setModal(null);
     setExistingImages([]);
     setSelectedImages([]);
-    if (isAdmin) {
-      setSuccessMessage(
-        modal.mode === "add"
-          ? `"${fields.name}" was added to the menu.`
-          : `"${fields.name}" was updated.`
-      );
-    } else {
-      setFilter("pending");
-      setQuery("");
-      setSuccessMessage(
-        modal.mode === "add"
-          ? `"${fields.name}" was submitted for approval.`
-          : `"${fields.name}" was resubmitted for approval.`
-      );
-    }
+    setFilter("pending");
+    setQuery("");
+    setSuccessMessage(
+      modal.mode === "add"
+        ? `"${fields.name}" was saved with Pending owner approval status.`
+        : `"${fields.name}" was saved with Pending owner approval status and resubmitted.`
+    );
     await load();
   };
 
@@ -334,54 +320,48 @@ export default function ProductManagement({
     else load();
   };
 
-  const approve = (item: Product) =>
-    run(supabase.from(TABLE).update({ status: "approved" }).eq("id", item.id));
-
-  const reject = (item: Product) => {
-    const reason = window.prompt("Reason for rejecting (optional):");
-    if (reason === null) return;
-    run(
-      supabase
-        .from(TABLE)
-        .update({ status: "rejected", rejection_reason: reason.trim() || null })
-        .eq("id", item.id)
-    );
-  };
-
-  const toggleAvailability = (item: Product) =>
-    run(supabase.from(TABLE).update({ is_available: !item.is_available }).eq("id", item.id));
-
   const withdraw = (item: Product) => {
     if (window.confirm(`Remove "${item.name}"?`)) {
       run(supabase.from(TABLE).delete().eq("id", item.id));
     }
   };
 
+  const requestOwnerApproval = async (item: Product) => {
+    if (
+      !window.confirm(
+        `Send "${item.name}" back to the owner for approval? It will be hidden from customers until approved.`
+      )
+    ) {
+      return;
+    }
+
+    setResubmittingItemId(item.id);
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const { error: requestError } = await supabase.rpc(
+        "resubmit_own_menu_item_for_approval",
+        { p_menu_item_id: item.id }
+      );
+      if (requestError) throw requestError;
+
+      setFilter("pending");
+      setQuery("");
+      setSuccessMessage(
+        `"${item.name}" is pending owner approval and has been removed from the live menu.`
+      );
+      await load();
+    } catch (cause) {
+      setError(
+        getErrorMessage(cause, "Unable to send this product for owner approval.")
+      );
+    } finally {
+      setResubmittingItemId(null);
+    }
+  };
+
   const renderActions = (item: Product): ReactNode => {
     const own = item.created_by === userId;
-
-    if (isAdmin) {
-      if (item.status === "pending") {
-        return (
-          <>
-            <button className="pm-link pm-link--ok" onClick={() => approve(item)}>Approve</button>
-            <button className="pm-link pm-link--no" onClick={() => reject(item)}>Reject</button>
-          </>
-        );
-      }
-      return (
-        <>
-          <button className="pm-link" onClick={() => openEdit(item)}>Edit</button>
-          {item.status === "approved" ? (
-            <button className="pm-link" onClick={() => toggleAvailability(item)}>
-              {item.is_available ? "Disable" : "Enable"}
-            </button>
-          ) : (
-            <button className="pm-link pm-link--ok" onClick={() => approve(item)}>Approve</button>
-          )}
-        </>
-      );
-    }
 
     if (own && item.status !== "approved") {
       return (
@@ -389,6 +369,17 @@ export default function ProductManagement({
           <button className="pm-link" onClick={() => openEdit(item)}>Edit</button>
           <button className="pm-link pm-link--no" onClick={() => withdraw(item)}>Remove</button>
         </>
+      );
+    }
+    if (own && item.status === "approved") {
+      return (
+        <button
+          className="pm-link"
+          disabled={resubmittingItemId !== null}
+          onClick={() => void requestOwnerApproval(item)}
+        >
+          {resubmittingItemId === item.id ? "Submitting…" : "Send for approval"}
+        </button>
       );
     }
     return <span className="pm-dash">—</span>;
@@ -401,9 +392,7 @@ export default function ProductManagement({
           <div>
             <h1>Product management</h1>
             <p>
-              {isAdmin
-                ? `Manage the items available on your ${storeName} menu.`
-                : `Add items to the ${storeName} menu. They go live once an admin approves them.`}
+              {`Add items to the ${storeName} menu. They go live once the owner approves them.`}
             </p>
           </div>
           <button className="pm-add" onClick={openAdd}>+ Add product</button>
@@ -535,8 +524,6 @@ export default function ProductManagement({
                 <p>
                   {modal.mode === "add"
                     ? `Add an item to your ${storeName} menu.`
-                    : isAdmin
-                    ? "Update this item."
                     : "Saving sends this item back for approval."}
                 </p>
               </div>
@@ -646,7 +633,7 @@ export default function ProductManagement({
             <div className="pm-modal-actions">
               <button type="button" className="pm-cancel" onClick={() => setModal(null)}>Cancel</button>
               <button type="submit" className="pm-save" disabled={saving}>
-                {saving ? "Saving…" : modal.mode === "add" && !isAdmin ? "Submit for approval" : "Save product"}
+                {saving ? "Saving…" : modal.mode === "add" ? "Submit for approval" : "Resubmit for approval"}
               </button>
             </div>
           </form>

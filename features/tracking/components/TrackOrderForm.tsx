@@ -6,7 +6,7 @@ import {
   getTrackedOrder,
   type TrackedOrder,
 } from "@/features/tracking/services/order-tracking";
-import styles from "@/features/tracking/components/TrackOrderForm.module.css";
+import styles from "@/theme/features/tracking/components/TrackOrderForm.module.css";
 
 const ORDER_STAGES = [
   { value: "pending", label: "Received" },

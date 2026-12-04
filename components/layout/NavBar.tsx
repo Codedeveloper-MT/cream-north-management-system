@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import styles from "@/components/layout/NavBar.module.css";
+import styles from "@/theme/components/layout/NavBar.module.css";
 import { useAuth } from "@/features/auth/components/AuthProvider";
 
 const publicLinks = [

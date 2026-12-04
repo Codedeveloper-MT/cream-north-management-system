@@ -11,9 +11,8 @@ import { useRouter } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/menu/components/PriceChangeManagement.module.css";
+import styles from "@/theme/features/menu/components/PriceChangeManagement.module.css";
 
-type StaffRole = "admin" | "staff";
 type ProductStatus = "pending" | "approved" | "rejected";
 type RequestStatus = "pending" | "approved" | "rejected";
 type Filter = "all" | ProductStatus;
@@ -88,7 +87,6 @@ type AccessState =
       status: "ready";
       supabase: ReturnType<typeof createClient>;
       userId: string;
-      role: StaffRole;
     };
 
 function getErrorMessage(cause: unknown, fallback: string): string {
@@ -109,19 +107,6 @@ function formatPrice(price: number): string {
     style: "currency",
     currency: "ZAR",
   }).format(Number(price));
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("en-ZA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
-function formatPromotionDate(value: string): string {
-  return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(
-    new Date(`${value}T12:00:00`)
-  );
 }
 
 function toDateInputValue(date: Date): string {
@@ -189,7 +174,7 @@ export default function PriceChangeManagement() {
 
         const { data: staff, error: staffError } = await supabase
           .from("staff_profiles")
-          .select("role, is_active")
+          .select("is_active")
           .eq("id", user.id)
           .maybeSingle();
         if (staffError) throw staffError;
@@ -202,16 +187,11 @@ export default function PriceChangeManagement() {
           return;
         }
 
-        if (staff.role !== "admin" && staff.role !== "staff") {
-          throw new Error("Your staff account has an unsupported role.");
-        }
-
         if (active) {
           setAccess({
             status: "ready",
             supabase,
             userId: user.id,
-            role: staff.role,
           });
         }
       } catch (cause) {
@@ -244,7 +224,6 @@ export default function PriceChangeManagement() {
     <PriceChangeWorkspace
       supabase={access.supabase}
       userId={access.userId}
-      role={access.role}
     />
   );
 }
@@ -252,13 +231,10 @@ export default function PriceChangeManagement() {
 function PriceChangeWorkspace({
   supabase,
   userId,
-  role,
 }: {
   supabase: SupabaseClient;
   userId: string;
-  role: StaffRole;
 }) {
-  const isAdmin = role === "admin";
   const [products, setProducts] = useState<MenuProduct[]>([]);
   const [requests, setRequests] = useState<PriceRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -274,7 +250,6 @@ function PriceChangeWorkspace({
   const [promotionNote, setPromotionNote] = useState("");
   const [promotionDates, setPromotionDates] = useState(getDefaultPromotionDates);
   const [submitting, setSubmitting] = useState(false);
-  const [reviewingRequestId, setReviewingRequestId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -315,10 +290,6 @@ function PriceChangeWorkspace({
     };
   }, [supabase]);
 
-  const productById = useMemo(
-    () => new Map(products.map((product) => [product.id, product])),
-    [products]
-  );
   const pendingRequests = requests.filter((request) => request.status === "pending");
   const visibleProducts = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -420,44 +391,27 @@ function PriceChangeWorkspace({
     setSuccess(null);
 
     try {
-      if (isAdmin) {
-        const { error: saleError } = await supabase.rpc("admin_set_menu_item_sale", {
-          p_menu_item_id: selectedProduct.id,
-          p_old_price: selectedCurrentPrice,
-          p_sale_price: proposedPrice,
-          p_promotion_type: promotionType,
-          p_promotion_note: promotionNote.trim() || null,
-          p_promotion_start_date: promotionDates.startDate,
-          p_promotion_end_date: promotionDates.endDate,
-        });
-        if (saleError) throw saleError;
-      } else if (markAsSale) {
-        const { error: requestError } = await supabase.rpc(
-          "submit_menu_item_price_request",
-          {
-            p_menu_item_id: selectedProduct.id,
-            p_old_price: selectedCurrentPrice,
-            p_requested_price: proposedPrice,
-            p_is_sale: true,
-            p_promotion_type: promotionType,
-            p_promotion_note: promotionNote.trim() || null,
-            p_promotion_start_date: promotionDates.startDate,
-            p_promotion_end_date: promotionDates.endDate,
-          }
-        );
-        if (requestError) throw requestError;
-      } else {
-        const { error: requestError } = await supabase.rpc(
-          "submit_menu_item_price_request",
-          {
-            p_menu_item_id: selectedProduct.id,
-            p_old_price: selectedCurrentPrice,
-            p_requested_price: proposedPrice,
-            p_is_sale: markAsSale,
-          }
-        );
-        if (requestError) throw requestError;
-      }
+      const { error: requestError } = await supabase.rpc(
+        "submit_menu_item_price_request",
+        markAsSale
+          ? {
+              p_menu_item_id: selectedProduct.id,
+              p_old_price: selectedCurrentPrice,
+              p_requested_price: proposedPrice,
+              p_is_sale: true,
+              p_promotion_type: promotionType,
+              p_promotion_note: promotionNote.trim() || null,
+              p_promotion_start_date: promotionDates.startDate,
+              p_promotion_end_date: promotionDates.endDate,
+            }
+          : {
+              p_menu_item_id: selectedProduct.id,
+              p_old_price: selectedCurrentPrice,
+              p_requested_price: proposedPrice,
+              p_is_sale: false,
+            }
+      );
+      if (requestError) throw requestError;
 
       setSelectedProduct(null);
       setNewPrice("");
@@ -466,12 +420,10 @@ function PriceChangeWorkspace({
       setPromotionNote("");
       setSuccess(
         cancelSale
-          ? `Sale cancellation for "${selectedProduct.name}" was sent for admin approval.`
-          : isAdmin
-          ? `Promotion for "${selectedProduct.name}" was created.`
+          ? `Sale cancellation for "${selectedProduct.name}" was saved as pending owner approval.`
           : markAsSale
-            ? `Promotion for "${selectedProduct.name}" was sent for admin approval.`
-            : `Price change for "${selectedProduct.name}" was sent for admin approval.`
+            ? `Promotion for "${selectedProduct.name}" was saved as pending owner approval.`
+            : `Price change for "${selectedProduct.name}" was saved as pending owner approval.`
       );
       await load();
     } catch (cause) {
@@ -481,157 +433,23 @@ function PriceChangeWorkspace({
     }
   };
 
-  const reviewRequest = async (request: PriceRequest, approve: boolean) => {
-    setReviewingRequestId(request.id);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const { error: reviewError } = await supabase.rpc(
-        "review_menu_item_price_request",
-        {
-          p_request_id: request.id,
-          p_approve: approve,
-        }
-      );
-      if (reviewError) throw reviewError;
-
-      setSuccess(
-        approve
-          ? "Price request approved and the menu price was updated."
-          : "Price request rejected."
-      );
-      await load();
-    } catch (cause) {
-      setError(getErrorMessage(cause, "Unable to review the price request."));
-    } finally {
-      setReviewingRequestId(null);
-    }
-  };
-
   return (
     <section className={styles.page}>
       <p className={styles.eyebrow}>Management</p>
       <h1 className={styles.title}>Sales summary</h1>
       <p className={styles.lead}>
-        Review menu products and request price increases, decreases, or sales. Admin approval is required.
+        Request price changes, sales, or sale cancellations. The owner app handles approval.
       </p>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       {success && <p className={styles.success} role="status">{success}</p>}
-
-      {isAdmin && (
-        <section className={styles.panel} aria-labelledby="price-requests-title">
-          <div className={styles.panelHeading}>
-            <div>
-              <h2 id="price-requests-title" className={styles.panelTitle}>
-                Price requests awaiting approval
-              </h2>
-              <p className={styles.panelText}>
-                Approval immediately applies the requested price and promotion. Promotion dates are saved for reference and do not schedule or end the sale.
-              </p>
-            </div>
-            <span className={styles.count}>{pendingRequests.length} pending</span>
-          </div>
-
-          {loading ? (
-            <p className={styles.notice} role="status">Loading price requests…</p>
-          ) : pendingRequests.length === 0 ? (
-            <p className={styles.notice}>There are no price requests awaiting approval.</p>
-          ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Old price</th>
-                    <th>Requested price</th>
-                    <th>Submitted</th>
-                    <th>Decision</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pendingRequests.map((request) => {
-                    const product = productById.get(request.menu_item_id);
-                    const isSaleCancellation =
-                      product?.is_on_sale &&
-                      !request.is_sale &&
-                      Number(request.requested_price) === Number(product.regular_price);
-                    return (
-                      <tr key={request.id}>
-                        <td>
-                          <strong>{product?.name ?? "Menu item"}</strong>
-                          {product?.category && (
-                            <span className={styles.subtext}>{product.category}</span>
-                          )}
-                        </td>
-                        <td>{formatPrice(request.old_price)}</td>
-                        <td className={styles.proposedPrice}>
-                          {formatPrice(request.requested_price)}
-                          {request.is_sale && (
-                            <>
-                              <span className={styles.saleStatus}>
-                                {request.promotion_type ?? "Sale promotion"}
-                              </span>
-                              {request.original_price !== null && (
-                                <span className={styles.subtext}>
-                                  Original: {formatPrice(request.original_price)}
-                                </span>
-                              )}
-                              {request.promotion_start_date && request.promotion_end_date && (
-                                <span className={styles.subtext}>
-                                  {formatPromotionDate(request.promotion_start_date)} –{" "}
-                                  {formatPromotionDate(request.promotion_end_date)}
-                                </span>
-                              )}
-                              {request.promotion_note && (
-                                <span className={styles.subtext}>{request.promotion_note}</span>
-                              )}
-                            </>
-                          )}
-                          {isSaleCancellation && (
-                            <span className={styles.saleStatus}>Disable sale</span>
-                          )}
-                        </td>
-                        <td>{formatDate(request.created_at)}</td>
-                        <td>
-                          <div className={styles.actions}>
-                            <button
-                              type="button"
-                              className={styles.approveButton}
-                              disabled={reviewingRequestId !== null}
-                              onClick={() => void reviewRequest(request, true)}
-                            >
-                              {reviewingRequestId === request.id ? "Saving…" : "Approve"}
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.rejectButton}
-                              disabled={reviewingRequestId !== null}
-                              onClick={() => void reviewRequest(request, false)}
-                            >
-                              Reject
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
 
       <section className={styles.panel} aria-labelledby="menu-prices-title">
         <div className={styles.panelHeading}>
           <div>
             <h2 id="menu-prices-title" className={styles.panelTitle}>Menu products</h2>
             <p className={styles.panelText}>
-              {isAdmin
-                ? "Apply sale prices directly, or review staff price and sale requests above."
-                : "Select an approved product to request a price change or sale. Admin approval is required."}
+              Select an approved product to request a price change or sale. Requests stay pending until the owner approves them.
             </p>
           </div>
           <span className={styles.count}>
@@ -689,7 +507,7 @@ function PriceChangeWorkspace({
                       <th>Price</th>
                       <th>Availability</th>
                       <th>Status</th>
-                      <th>{isAdmin ? "Sale action" : "Action"}</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -711,7 +529,6 @@ function PriceChangeWorkspace({
                             <div className={styles.product}>
                               <div>
                                 {product.status === "approved" &&
-                                !isAdmin &&
                                 !pendingRequest ? (
                                   <button
                                     type="button"
@@ -778,23 +595,9 @@ function PriceChangeWorkspace({
                             </span>
                           </td>
                           <td>
-                            {isAdmin ? (
-                              pendingRequest ? (
-                                <span className={styles.subtext}>Review request above</span>
-                              ) : product.status === "approved" ? (
-                                <button
-                                  type="button"
-                                  className={styles.requestButton}
-                                  onClick={() => openRequestForm(product, true)}
-                                >
-                                  {product.is_on_sale ? "Update sale" : "Make sale"}
-                                </button>
-                              ) : (
-                                <span className={styles.subtext}>Available after approval</span>
-                              )
-                            ) : pendingRequest ? (
+                            {pendingRequest ? (
                               <span className={`${styles.status} ${styles.status_pending}`}>
-                                Awaiting admin
+                                Pending owner approval
                               </span>
                             ) : product.status === "approved" ? (
                               <div className={styles.actions}>
@@ -863,9 +666,7 @@ function PriceChangeWorkspace({
                   {cancelSale
                     ? "Request sale cancellation"
                     : markAsSale
-                    ? isAdmin
-                      ? "Create promotion"
-                      : "Request promotion"
+                    ? "Request promotion"
                     : "Request a price change"}
                 </h2>
                 <p className={styles.panelText}>{selectedProduct.name}</p>
@@ -925,7 +726,7 @@ function PriceChangeWorkspace({
 
             {cancelSale && (
               <p className={styles.notice}>
-                The current sale stays active until an admin approves this request. Approval restores the regular price and removes the promotion.
+                The current sale stays active until the owner approves this request. Approval restores the regular price and removes the promotion.
               </p>
             )}
 
@@ -1021,17 +822,15 @@ function PriceChangeWorkspace({
                     </label>
                   </div>
                   <p className={styles.notice}>
-                    {isAdmin
-                      ? "Creating the promotion applies it immediately. Dates are saved for reference and do not schedule or end the sale."
-                      : "Admin approval applies the promotion immediately. Dates are saved for reference and do not schedule or end the sale."}
+                    Owner approval applies the promotion. Dates are saved for reference and do not schedule or end the sale.
                   </p>
                 </fieldset>
               </>
             )}
 
-            {!markAsSale && !cancelSale && !isAdmin && (
+            {!markAsSale && !cancelSale && (
               <p className={styles.notice}>
-                Admin approval is required for every price change.
+                Owner approval is required for every price change.
               </p>
             )}
             <div className={styles.dialogActions}>
@@ -1044,15 +843,11 @@ function PriceChangeWorkspace({
                 Cancel
               </button>
               <button type="submit" className={styles.requestButton} disabled={submitting}>
-                {isAdmin
-                  ? submitting
-                    ? "Creating…"
-                    : "Create Promotion"
-                  : submitting
-                    ? "Submitting…"
-                    : cancelSale
-                      ? "Request sale cancellation"
-                      : markAsSale
+                {submitting
+                  ? "Submitting…"
+                  : cancelSale
+                    ? "Request sale cancellation"
+                    : markAsSale
                       ? "Submit promotion for approval"
                       : "Submit price for approval"}
               </button>

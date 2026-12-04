@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { signOutCurrentUser } from "@/features/auth/services/auth";
-import styles from "@/components/layout/management.module.css";
+import styles from "@/theme/components/layout/management.module.css";
 
 export type SidebarIcon = "dashboard" | "create" | "orders" | "products" | "sales" | "logout";
 
@@ -79,7 +79,7 @@ export default function Sidebar() {
     setSignOutError(null);
     try {
       await signOutCurrentUser();
-      router.replace("/management/manangement-system");
+      router.replace("/");
       router.refresh();
     } catch (cause) {
       setSignOutError(

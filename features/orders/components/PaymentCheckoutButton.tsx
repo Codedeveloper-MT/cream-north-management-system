@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import styles from "@/features/orders/components/PaymentCheckoutButton.module.css";
+import styles from "@/theme/features/orders/components/PaymentCheckoutButton.module.css";
 
 type Props = {
   orderNumber: string;

@@ -10,7 +10,7 @@ import {
   submitBookingRequest,
   type BookingRequest,
 } from "@/features/booking/services/bookings";
-import styles from "@/features/booking/components/BookingForm.module.css";
+import styles from "@/theme/features/booking/components/BookingForm.module.css";
 
 const EVENT_TYPES = [
   "Birthday",

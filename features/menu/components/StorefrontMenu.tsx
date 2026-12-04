@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,7 +16,7 @@ import {
   subscribeToCart,
 } from "@/features/cart/services/cart-storage";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/menu/components/StorefrontMenu.module.css";
+import styles from "@/theme/features/menu/components/StorefrontMenu.module.css";
 
 const TABLE = "menu_items";
 const IMAGE_BUCKET = "menu-item";
@@ -19,14 +25,23 @@ type StoreProduct = {
   id: string;
   name: string;
   category: string | null;
-  images: string[] | null;
   note: string | null;
   price: number;
   regular_price: number;
   is_on_sale: boolean;
   promotion_type: string | null;
   promotion_note: string | null;
+  imageUrls: string[];
   imageUrl: string | null;
+};
+
+type MenuRow = Omit<StoreProduct, "imageUrls" | "imageUrl"> & {
+  images: string[] | null;
+};
+
+type ProductGalleryState = {
+  product: StoreProduct;
+  activeIndex: number;
 };
 
 function getErrorMessage(cause: unknown, fallback: string): string {
@@ -57,11 +72,26 @@ export default function StorefrontMenu() {
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [gallery, setGallery] = useState<ProductGalleryState | null>(null);
+  const galleryTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const galleryCloseRef = useRef<HTMLButtonElement | null>(null);
+  const galleryDialogRef = useRef<HTMLElement | null>(null);
   const cart = useSyncExternalStore(
     subscribeToCart,
     getCartSnapshot,
     getServerCartSnapshot
   );
+
+  const changeGalleryImage = useCallback((direction: -1 | 1) => {
+    setGallery((current) => {
+      if (!current || current.product.imageUrls.length < 2) return current;
+      const count = current.product.imageUrls.length;
+      return {
+        ...current,
+        activeIndex: (current.activeIndex + direction + count) % count,
+      };
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -79,16 +109,22 @@ export default function StorefrontMenu() {
 
         if (queryError) throw queryError;
 
-        const rows = (data ?? []) as Omit<StoreProduct, "imageUrl">[];
+        const rows = (data ?? []) as MenuRow[];
         const loadedProducts = rows.map((row) => {
-          const imagePath = row.images?.[0];
+          const imageUrls = (row.images ?? [])
+            .filter((imagePath): imagePath is string => Boolean(imagePath))
+            .map(
+              (imagePath) =>
+                supabase.storage
+                  .from(IMAGE_BUCKET)
+                  .getPublicUrl(imagePath).data.publicUrl,
+            );
           return {
             ...row,
             price: Number(row.price),
             regular_price: Number(row.regular_price),
-            imageUrl: imagePath
-              ? supabase.storage.from(IMAGE_BUCKET).getPublicUrl(imagePath).data.publicUrl
-              : null,
+            imageUrls,
+            imageUrl: imageUrls[0] ?? null,
           };
         });
 
@@ -105,6 +141,52 @@ export default function StorefrontMenu() {
       active = false;
     };
   }, []);
+
+  const galleryProductId = gallery?.product.id;
+
+  useEffect(() => {
+    if (!galleryProductId) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setGallery(null);
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        changeGalleryImage(-1);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        changeGalleryImage(1);
+      }
+      if (event.key === "Tab") {
+        const buttons =
+          galleryDialogRef.current?.querySelectorAll<HTMLButtonElement>(
+            "button:not(:disabled)",
+          );
+        if (!buttons?.length) return;
+        const firstButton = buttons[0];
+        const lastButton = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === firstButton) {
+          event.preventDefault();
+          lastButton.focus();
+        } else if (!event.shiftKey && document.activeElement === lastButton) {
+          event.preventDefault();
+          firstButton.focus();
+        }
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    galleryCloseRef.current?.focus();
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (galleryTriggerRef.current?.isConnected) {
+        galleryTriggerRef.current.focus();
+      }
+    };
+  }, [changeGalleryImage, galleryProductId]);
 
   const handleAddToCart = (product: StoreProduct) => {
     try {
@@ -259,15 +341,30 @@ export default function StorefrontMenu() {
               {visibleProducts.map((product) => (
             <article className={styles.card} key={product.id}>
               <div className={styles.imageWrap}>
-                {product.imageUrl ? (
-                  <Image
-                    src={product.imageUrl}
-                    alt={product.name}
-                    width={600}
-                    height={420}
-                    unoptimized
-                    className={styles.image}
-                  />
+                {product.imageUrls.length > 0 ? (
+                  <button
+                    type="button"
+                    className={styles.imageButton}
+                    aria-label={`View ${product.imageUrls.length} photos of ${product.name}`}
+                    onClick={(event) => {
+                      galleryTriggerRef.current = event.currentTarget;
+                      setGallery({ product, activeIndex: 0 });
+                    }}
+                  >
+                    <Image
+                      src={product.imageUrls[0]}
+                      alt={product.name}
+                      width={600}
+                      height={420}
+                      unoptimized
+                      className={styles.image}
+                    />
+                    {product.imageUrls.length > 1 && (
+                      <span className={styles.photoCount}>
+                        {product.imageUrls.length} photos
+                      </span>
+                    )}
+                  </button>
                 ) : (
                   <div className={styles.imagePlaceholder} aria-hidden="true">
                     Cream North
@@ -311,6 +408,95 @@ export default function StorefrontMenu() {
             </div>
           )}
         </>
+      )}
+      {gallery && (
+        <div className={styles.galleryOverlay}>
+          <section
+            className={styles.galleryDialog}
+            ref={galleryDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-gallery-title"
+          >
+            <header className={styles.galleryHeader}>
+              <h2 id="product-gallery-title">{gallery.product.name}</h2>
+              <button
+                type="button"
+                ref={galleryCloseRef}
+                className={styles.galleryClose}
+                aria-label="Close image gallery"
+                onClick={() => setGallery(null)}
+              >
+                ×
+              </button>
+            </header>
+            <div className={styles.galleryViewer}>
+              {gallery.product.imageUrls.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.galleryNav}
+                  aria-label="Show previous photo"
+                  onClick={() => changeGalleryImage(-1)}
+                >
+                  ‹
+                </button>
+              )}
+              <figure className={styles.galleryFigure}>
+                <Image
+                  src={gallery.product.imageUrls[gallery.activeIndex]}
+                  alt={`${gallery.product.name}, photo ${gallery.activeIndex + 1}`}
+                  width={1200}
+                  height={900}
+                  unoptimized
+                  className={styles.galleryImage}
+                />
+                <figcaption className={styles.galleryCaption}>
+                  Photo {gallery.activeIndex + 1} of {gallery.product.imageUrls.length}
+                </figcaption>
+              </figure>
+              {gallery.product.imageUrls.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.galleryNav}
+                  aria-label="Show next photo"
+                  onClick={() => changeGalleryImage(1)}
+                >
+                  ›
+                </button>
+              )}
+            </div>
+            {gallery.product.imageUrls.length > 1 && (
+              <div className={styles.galleryThumbnails} aria-label="Choose a photo">
+                {gallery.product.imageUrls.map((imageUrl, index) => (
+                  <button
+                    key={`${imageUrl}-${index}`}
+                    type="button"
+                    className={`${styles.galleryThumbnail} ${
+                      gallery.activeIndex === index
+                        ? styles.galleryThumbnailActive
+                        : ""
+                    }`}
+                    aria-label={`Show photo ${index + 1} of ${gallery.product.name}`}
+                    aria-pressed={gallery.activeIndex === index}
+                    onClick={() =>
+                      setGallery((current) =>
+                        current ? { ...current, activeIndex: index } : current
+                      )
+                    }
+                  >
+                    <Image
+                      src={imageUrl}
+                      alt=""
+                      width={112}
+                      height={78}
+                      unoptimized
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
     </>
   );

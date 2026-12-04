@@ -1,5 +1,5 @@
 import Link from "next/link";
-import styles from "@/components/layout/Footer.module.css";
+import styles from "@/theme/components/layout/Footer.module.css";
 import CurrentYear from "@/components/common/CurrentYear";
 
 export default function Footer() {

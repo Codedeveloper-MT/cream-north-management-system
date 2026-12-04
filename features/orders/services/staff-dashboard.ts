@@ -25,12 +25,12 @@ export type PopularProduct = {
 };
 
 export type StaffDashboardSummary = {
-  todaySales: number;
-  todayOrderCount: number;
+  periodSales: number;
+  periodOrderCount: number;
   inProgressCount: number;
   completedCount: number;
-  yesterdaySales: number;
-  yesterdayOrderCount: number;
+  previousPeriodSales: number;
+  previousPeriodOrderCount: number;
   dailySales: DailySales[];
   recentOrders: DashboardRecentOrder[];
   popularProducts: PopularProduct[];
@@ -130,8 +130,17 @@ function requiredNumber(record: Record<string, unknown>, key: string): number {
   return value;
 }
 
-export async function getStaffDashboardSummary(): Promise<StaffDashboardSummary> {
-  const { data, error } = await createClient().rpc("get_staff_dashboard_summary");
+export async function getStaffDashboardSummary(
+  startDate: string,
+  endDate: string,
+): Promise<StaffDashboardSummary> {
+  const { data, error } = await createClient().rpc(
+    "get_staff_dashboard_summary_for_range",
+    {
+      p_start_date: startDate,
+      p_end_date: endDate,
+    },
+  );
   if (error) throw error;
 
   if (!isRecord(data)) {
@@ -143,12 +152,12 @@ export async function getStaffDashboardSummary(): Promise<StaffDashboardSummary>
   const popularProducts = readArray(data.popular_products, isPopularProduct);
 
   return {
-    todaySales: requiredNumber(data, "today_sales"),
-    todayOrderCount: requiredNumber(data, "today_order_count"),
+    periodSales: requiredNumber(data, "period_sales"),
+    periodOrderCount: requiredNumber(data, "period_order_count"),
     inProgressCount: requiredNumber(data, "in_progress_count"),
     completedCount: requiredNumber(data, "completed_count"),
-    yesterdaySales: requiredNumber(data, "yesterday_sales"),
-    yesterdayOrderCount: requiredNumber(data, "yesterday_order_count"),
+    previousPeriodSales: requiredNumber(data, "previous_period_sales"),
+    previousPeriodOrderCount: requiredNumber(data, "previous_period_order_count"),
     dailySales: dailySales.map((entry) => ({
       date: entry.date,
       total: readNumber(entry.total) ?? 0,

@@ -11,7 +11,7 @@ import {
   subscribeToCart,
   updateCartQuantity,
 } from "@/features/cart/services/cart-storage";
-import styles from "@/features/cart/components/CartContents.module.css";
+import styles from "@/theme/features/cart/components/CartContents.module.css";
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-ZA", {
@@ -60,9 +60,9 @@ export default function CartContents() {
 
       {items.length === 0 ? (
         <div className={styles.empty}>
-          <p>Your cart is empty.</p>
+          <p>Please select items from the menu before viewing your cart.</p>
           <Link href="/menu" className={styles.primaryButton}>
-            Browse the menu
+            Select items from the menu
           </Link>
         </div>
       ) : (

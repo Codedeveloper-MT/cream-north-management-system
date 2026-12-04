@@ -1,5 +1,9 @@
 import { createClient } from "@/lib/supabase/client";
-import { isStaffLoggedIn, signOutCurrentUser } from "@/features/auth/services/auth";
+import {
+  isCustomerLoggedIn,
+  isStaffLoggedIn,
+  signOutCurrentUser,
+} from "@/features/auth/services/auth";
 
 export type LoginValues = { email: string; password: string };
 
@@ -20,7 +24,7 @@ export function validateLogin(values: LoginValues): string | null {
  * Validates the details, then signs in with Supabase Auth.
  * Supabase checks the password against its stored hash.
  */
-export async function loginUser(input: LoginValues): Promise<LoginResult> {
+async function signInWithPassword(input: LoginValues): Promise<LoginResult> {
   const values = {
     email: input.email.trim().toLowerCase(),
     password: input.password, // never trimmed or changed
@@ -52,8 +56,31 @@ export async function loginUser(input: LoginValues): Promise<LoginResult> {
   return { ok: true };
 }
 
+export async function loginUser(input: LoginValues): Promise<LoginResult> {
+  const result = await signInWithPassword(input);
+  if (!result.ok) return result;
+
+  let hasCustomerAccess: boolean;
+  try {
+    hasCustomerAccess = await isCustomerLoggedIn();
+  } catch (error) {
+    await signOutCurrentUser();
+    throw error;
+  }
+
+  if (!hasCustomerAccess) {
+    await signOutCurrentUser();
+    return {
+      ok: false,
+      error: "This account cannot access the customer portal. Use the staff sign-in page if you are staff.",
+    };
+  }
+
+  return { ok: true };
+}
+
 export async function loginStaffWithPassword(input: LoginValues): Promise<LoginResult> {
-  const result = await loginUser(input);
+  const result = await signInWithPassword(input);
   if (!result.ok) return result;
 
   let hasStaffAccess: boolean;

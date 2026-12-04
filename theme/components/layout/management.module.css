@@ -6,6 +6,10 @@
   --line: #d5dbe6;
   --accent: #0f6b66;
   --accent-soft: #dff1ef;
+  --sidebar-surface: rgba(255, 250, 240, 0.9);
+  --sidebar-text: #292524;
+  --sidebar-muted: #78716c;
+  --sidebar-line: #fde7b0;
 
   display: flex;
   flex-direction: column;
@@ -23,6 +27,10 @@
     --line: #2d3750;
     --accent: #3cc0b6;
     --accent-soft: #1a2f33;
+    --sidebar-surface: #161c2b;
+    --sidebar-text: #e8ecf4;
+    --sidebar-muted: #b7c0d0;
+    --sidebar-line: #46516a;
   }
 }
 
@@ -146,16 +154,16 @@
   box-sizing: border-box;
   align-self: flex-start;
   padding: 1rem 0.75rem;
-  color: #292524;
-  background: rgba(255, 250, 240, 0.9);
-  border: 1px solid #fde7b0;
+  color: var(--sidebar-text);
+  background: var(--sidebar-surface);
+  border: 1px solid var(--sidebar-line);
   border-radius: 12px;
 }
 
 .dashboardSidebarLabel {
   margin: 0 0 0.25rem;
   padding: 0 0.75rem;
-  color: #78716c;
+  color: var(--sidebar-muted);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -165,7 +173,7 @@
 .dashboardSidebarTitle {
   margin: 0 0 0.75rem;
   padding: 0 0.75rem;
-  color: #292524;
+  color: var(--sidebar-text);
   font-size: 1.125rem;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,10 +26,17 @@ export function LoginForm({
   onSubmit?: (values: LoginValues) => Promise<void> | void;
 }) {
   const router = useRouter();
-  const { refreshAuth } = useAuth();
+  const { refreshAuth, status } = useAuth();
   const [values, setValues] = useState<LoginValues>({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+
+    router.replace(getSafeNextPath(window.location.search, "/"));
+    router.refresh();
+  }, [router, status]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,13 +51,19 @@ export function LoginForm({
       }
 
       await refreshAuth();
-      router.replace(getSafeNextPath(window.location.search));
-      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "We couldn't sign you in. Try again.");
     } finally {
       setLoading(false);
     }
+  }
+
+  if (status === "checking" || status === "authenticated") {
+    return (
+      <p role="status">
+        {status === "checking" ? "Checking your sign-in…" : "Redirecting…"}
+      </p>
+    );
   }
 
   return (

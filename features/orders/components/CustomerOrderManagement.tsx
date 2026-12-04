@@ -13,7 +13,7 @@ import {
   updateStaffCustomerOrderStatus,
 } from "@/features/orders/services/staff-orders";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/orders/components/CustomerOrderManagement.module.css";
+import styles from "@/theme/features/orders/components/CustomerOrderManagement.module.css";
 
 const ORDER_STATUSES: { value: CustomerOrderStatus; label: string }[] = [
   { value: "pending", label: "Received" },
@@ -42,6 +42,38 @@ function formatContact(value: string | null | undefined): string {
   return value?.trim() || "—";
 }
 
+function getLocalDateValue(value: string): string {
+  const date = new Date(value);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getPaymentStatusLabel(status: CustomerOrder["payment_status"]): string {
+  switch (status) {
+    case "unpaid":
+      return "Unpaid";
+    case "pending":
+      return "Pending";
+    case "paid":
+      return "Paid";
+    case "failed":
+      return "Failed";
+  }
+}
+
+function getPaymentMethodLabel(method: CustomerOrder["payment_method"]): string {
+  switch (method) {
+    case "online":
+      return "Online";
+    case "card":
+      return "Card";
+    case "cash":
+      return "Cash";
+  }
+}
+
 export default function CustomerOrderManagement() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -51,6 +83,25 @@ export default function CustomerOrderManagement() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<string | null>(null);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [orderNumberFilter, setOrderNumberFilter] = useState("");
+  const [orderDateFilter, setOrderDateFilter] = useState("");
+  const normalizedOrderNumberFilter = orderNumberFilter.trim().toUpperCase();
+  const filteredOrders = orders.filter((order) => {
+    const matchesOrderNumber =
+      !normalizedOrderNumberFilter ||
+      order.order_number.toUpperCase().includes(normalizedOrderNumberFilter);
+    const matchesDate =
+      !orderDateFilter || getLocalDateValue(order.created_at) === orderDateFilter;
+
+    return matchesOrderNumber && matchesDate;
+  });
+  const hasFilters = Boolean(normalizedOrderNumberFilter || orderDateFilter);
+  const openOrderCount = filteredOrders.filter(
+    (order) => order.status === "pending" || order.status === "confirmed" || order.status === "ready",
+  ).length;
+  const paymentAttentionCount = filteredOrders.filter(
+    (order) => order.status !== "cancelled" && order.payment_status !== "paid",
+  ).length;
 
   useEffect(() => {
     let active = true;
@@ -145,33 +196,120 @@ export default function CustomerOrderManagement() {
 
   return (
     <section className={styles.page}>
-      <h1 className={styles.title}>Customer orders</h1>
-      <p className={styles.description}>Review new orders and update their progress.</p>
+      <header className={styles.pageHeader}>
+        <div>
+          <p className={styles.eyebrow}>Operations</p>
+          <h1 className={styles.title}>Customer orders</h1>
+          <p className={styles.description}>
+            Review customer requests, payment, and fulfillment in one place.
+          </p>
+        </div>
+      </header>
 
       {loading && <p role="status">Loading customer orders…</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {actionError && <p className={styles.error} role="alert">{actionError}</p>}
       {actionNotice && <p className={styles.notice} role="status">{actionNotice}</p>}
 
-      {!loading && !error && orders.length === 0 && (
-        <div className={styles.empty}>There are no customer orders yet.</div>
+      {!loading && !error && (
+        <div className={styles.summary} aria-label="Order overview">
+          <article className={styles.summaryCard}>
+            <span>Orders found</span>
+            <strong>{filteredOrders.length}</strong>
+          </article>
+          <article className={styles.summaryCard}>
+            <span>In progress</span>
+            <strong>{openOrderCount}</strong>
+          </article>
+          <article className={styles.summaryCard}>
+            <span>Payment attention</span>
+            <strong>{paymentAttentionCount}</strong>
+          </article>
+        </div>
       )}
 
       {!loading && !error && orders.length > 0 && (
-        <div className={styles.tableWrap}>
+        <div
+          className={styles.filters}
+          role="group"
+          aria-label="Filter customer orders"
+        >
+          <label className={styles.filterField}>
+            <span>Order number</span>
+            <input
+              type="search"
+              placeholder="Search order number"
+              value={orderNumberFilter}
+              onChange={(event) => setOrderNumberFilter(event.target.value)}
+            />
+          </label>
+          <label className={styles.filterField}>
+            <span>Order date</span>
+            <input
+              type="date"
+              value={orderDateFilter}
+              onChange={(event) => setOrderDateFilter(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className={styles.clearFilters}
+            onClick={() => {
+              setOrderNumberFilter("");
+              setOrderDateFilter("");
+            }}
+            disabled={!hasFilters}
+          >
+            Clear filters
+          </button>
+          <p className={styles.resultsCount} aria-live="polite">
+            Showing {filteredOrders.length} of {orders.length} orders
+          </p>
+        </div>
+      )}
+
+      {!loading && !error && orders.length === 0 && (
+        <div className={styles.empty}>
+          <span className={styles.emptyIcon} aria-hidden="true">✓</span>
+          <div>
+            <h2>No customer orders yet</h2>
+            <p>Orders placed by customers will appear here for staff to review.</p>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && orders.length > 0 && filteredOrders.length === 0 && (
+        <div className={styles.empty} role="status">
+          <span className={styles.emptyIcon} aria-hidden="true">⌕</span>
+          <div>
+            <h2>No matching orders</h2>
+            <p>Try a different order number or date, or clear the filters.</p>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && filteredOrders.length > 0 && (
+        <div
+          className={styles.tableWrap}
+          role="region"
+          aria-label="Customer orders"
+          tabIndex={0}
+        >
           <table className={styles.orderTable}>
             <thead>
               <tr>
                 <th scope="col">Order</th>
                 <th scope="col">Customer &amp; contact</th>
                 <th scope="col">Items</th>
+                <th scope="col">Fulfillment</th>
+                <th scope="col">Payment</th>
                 <th scope="col">Total</th>
                 <th scope="col">Status</th>
                 <th scope="col">Update status</th>
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
+              {filteredOrders.map((order) => (
                 <tr key={order.id}>
                   <td className={styles.orderNumber}>{order.order_number}</td>
                   <td>
@@ -187,6 +325,20 @@ export default function CustomerOrderManagement() {
                         <li key={item.id}>{item.item_name} × {item.quantity}</li>
                       ))}
                     </ul>
+                  </td>
+                  <td>
+                    <div className={styles.contact}>
+                      <strong>
+                        {order.fulfillment_method === "delivery" ? "Delivery" : "Collection"}
+                      </strong>
+                      {order.delivery_address && <span>{order.delivery_address}</span>}
+                    </div>
+                  </td>
+                  <td>
+                    <div className={styles.contact}>
+                      <strong>{getPaymentStatusLabel(order.payment_status)}</strong>
+                      <span>Method: {getPaymentMethodLabel(order.payment_method)}</span>
+                    </div>
                   </td>
                   <td className={styles.total}>
                     {order.total_amount === null

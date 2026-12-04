@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Slideshow from "@/features/home/components/Slideshow";
-import styles from "@/features/home/components/Welcomepage.module.css";
+import styles from "@/theme/features/home/components/Welcomepage.module.css";
 
 export default function Welcomepage() {
   return (

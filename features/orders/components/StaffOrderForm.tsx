@@ -10,7 +10,7 @@ import {
   type StaffPaymentMethod,
 } from "@/features/orders/services/staff-orders";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/orders/components/StaffOrderForm.module.css";
+import styles from "@/theme/features/orders/components/StaffOrderForm.module.css";
 
 type MenuItem = {
   id: string;

@@ -1,5 +1,6 @@
 .page {
   width: min(100% - 2rem, 1024px);
+  min-width: 0;
   margin: 0 auto;
   padding: 2.5rem 0 4rem;
   color: #1c1917;
@@ -31,37 +32,102 @@
 }
 
 .empty {
-  padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #e8e1d6;
-  border-radius: 0.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  margin-top: 1.5rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background:
+    radial-gradient(ellipse at 95% 5%, rgb(234 184 60 / 13%), transparent 42%),
+    #fffdf8;
+  border: 1px solid #eadfc9;
+  border-radius: 1.25rem;
+  box-shadow: 0 16px 38px rgb(60 44 14 / 6%);
 }
 
-.empty p {
-  margin: 0 0 0.75rem;
+.emptyIcon {
+  display: grid;
+  width: clamp(4rem, 10vw, 5.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  color: #9a6710;
+  background: #fff3d2;
+  border: 1px solid #f4dfaa;
+  border-radius: 1.25rem;
+}
+
+.emptyIcon svg {
+  width: 62%;
+}
+
+.emptyContent {
+  max-width: 34rem;
+}
+
+.emptyEyebrow {
+  margin: 0 0 0.5rem;
+  color: #a16207;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.emptyContent h2 {
+  margin: 0;
+  color: #29231a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.4rem, 3.2vw, 2rem);
+  line-height: 1.15;
+}
+
+.emptyDescription {
+  margin: 0.65rem 0 1.25rem;
+  color: #78716c;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .link {
-  color: #a16207;
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  color: #241a05;
+  background: #eab83c;
+  border: 1px solid #d99a19;
+  border-radius: 0.55rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .link:hover {
-  text-decoration: underline;
+  background: #f0c95d;
+  transform: translateY(-1px);
+}
+
+.link:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 3px;
 }
 
 .orders {
   display: grid;
   gap: 1rem;
+  min-width: 0;
 }
 
 .order {
+  min-width: 0;
   padding: 1.25rem;
   background: #fff;
   border: 1px solid #e8e1d6;
   border-radius: 0.75rem;
+  box-shadow: 0 5px 18px rgb(60 44 14 / 4%);
 }
 
 .orderHeader {
@@ -71,6 +137,8 @@
 }
 
 .orderHeader h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1rem;
@@ -82,6 +150,10 @@
   margin: 0.4rem 0 0;
   color: #78716c;
   font-size: 0.75rem;
+}
+
+.fulfillment {
+  overflow-wrap: anywhere;
 }
 
 .paymentStatus {
@@ -157,6 +229,11 @@
   font-size: 0.8rem;
 }
 
+.items li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .total {
   margin-top: 0.65rem;
 }
@@ -169,4 +246,26 @@
   border: 1px solid #fecaca;
   border-radius: 8px;
   font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding-top: 1.75rem;
+  }
+
+  .empty {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .emptyIcon {
+    width: 3.75rem;
+    border-radius: 1rem;
+  }
+
+  .order {
+    padding: 1rem;
+  }
 }

@@ -9,11 +9,11 @@ export type UserProfile = {
   createdAt: string | null;
 };
 
-export function getSafeNextPath(search: string): string {
+export function getSafeNextPath(search: string, fallback = "/menu"): string {
   const next = new URLSearchParams(search).get("next");
   return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
     ? next
-    : "/menu";
+    : fallback;
 }
 
 export async function signOutCurrentUser(): Promise<void> {
@@ -21,14 +21,37 @@ export async function signOutCurrentUser(): Promise<void> {
   if (error) throw error;
 }
 
-export async function isLoggedIn(): Promise<boolean> {
-  const { data, error } = await createClient().auth.getSession();
-  if (error) throw error;
-  return data.session !== null;
-}
-
 export function isAuthSessionMissingError(cause: unknown): boolean {
   return cause instanceof Error && cause.name === "AuthSessionMissingError";
+}
+
+export async function isCustomerLoggedIn(): Promise<boolean> {
+  const supabase = createClient();
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) return false;
+
+  const { data, error } = await supabase.auth.getUser();
+  if (isAuthSessionMissingError(error)) return false;
+  if (error) throw error;
+  if (!data.user) return false;
+
+  const { data: staff, error: staffError } = await supabase
+    .from("staff_profiles")
+    .select("id")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (staffError) throw staffError;
+  if (staff) return false;
+
+  const { data: customer, error: customerError } = await supabase
+    .from("customer_profiles")
+    .select("id")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (customerError) throw customerError;
+
+  return customer !== null;
 }
 
 export async function isStaffLoggedIn(): Promise<boolean> {

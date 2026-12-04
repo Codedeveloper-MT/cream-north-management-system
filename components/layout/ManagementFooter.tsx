@@ -1,4 +1,4 @@
-import styles from "@/components/layout/management.module.css";
+import styles from "@/theme/components/layout/management.module.css";
 import CurrentYear from "@/components/common/CurrentYear";
 
 export function ManagementFooter() {

@@ -8,13 +8,26 @@ import {
   type CustomerOrder,
 } from "@/features/orders/services/customer-orders";
 import PaymentCheckoutButton from "@/features/orders/components/PaymentCheckoutButton";
-import styles from "@/features/orders/components/OrderHistory.module.css";
+import styles from "@/theme/features/orders/components/OrderHistory.module.css";
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-ZA", {
     style: "currency",
     currency: "ZAR",
   }).format(price);
+}
+
+function getPaymentStatusLabel(status: CustomerOrder["payment_status"]): string {
+  switch (status) {
+    case "unpaid":
+      return "Unpaid";
+    case "pending":
+      return "Awaiting payment";
+    case "paid":
+      return "Paid";
+    case "failed":
+      return "Payment failed";
+  }
 }
 
 function getCheckoutNotice(): string | null {
@@ -82,9 +95,39 @@ export default function OrderHistory() {
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       {!loading && !error && orders.length === 0 && (
-        <div className={styles.empty}>
-          <p>You haven&apos;t placed an order yet.</p>
-          <Link href="/menu" className={styles.link}>Browse the menu</Link>
+        <div className={styles.empty} aria-labelledby="empty-orders-title">
+          <div className={styles.emptyIcon} aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M10 18h28l-2.2 22H12.2L10 18Z"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M18 19v-4a6 6 0 0 1 12 0v4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M19 27c1.2 1.5 2.8 2.2 5 2.2s3.8-.7 5-2.2"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+          <div className={styles.emptyContent}>
+            <p className={styles.emptyEyebrow}>A little something to look forward to</p>
+            <h2 id="empty-orders-title">Your next favourite is waiting.</h2>
+            <p className={styles.emptyDescription}>
+              Browse the menu and place your first order. Your order updates will appear here.
+            </p>
+            <Link href="/menu" className={styles.link}>
+              Explore the menu <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       )}
 
@@ -111,9 +154,7 @@ export default function OrderHistory() {
                 : ""}
             </p>
             <p className={styles.paymentStatus}>
-              Payment: {order.payment_status === "pending"
-                ? "Awaiting payment"
-                : order.payment_status}
+              Payment: {getPaymentStatusLabel(order.payment_status)}
             </p>
             {order.payment_status !== "paid" &&
               order.status !== "cancelled" &&

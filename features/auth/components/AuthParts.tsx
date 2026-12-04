@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import styles from "@/features/auth/components/auth.module.css";
+import styles from "@/theme/features/auth/components/auth.module.css";
 
 /* Shared building blocks: every auth form uses these, so they always look the same. */
 

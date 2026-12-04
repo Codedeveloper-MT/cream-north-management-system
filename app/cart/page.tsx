@@ -1,5 +1,5 @@
 import CartContents from "@/features/cart/components/CartContents";
-import styles from "./cart.module.css";
+import styles from "@/theme/app/cart/cart.module.css";
 
 export default function Cart() {
   return (

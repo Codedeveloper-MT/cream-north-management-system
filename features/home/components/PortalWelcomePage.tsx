@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import styles from "@/features/home/components/PortalWelcomePage.module.css";
+import styles from "@/theme/features/home/components/PortalWelcomePage.module.css";
 import Slideshow from "@/features/home/components/Slideshow";
 
 export function PortalWelcomePage() {

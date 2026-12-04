@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/components/AuthProvider";
-import styles from "@/components/layout/Breadcrumb.module.css";
+import styles from "@/theme/components/layout/Breadcrumb.module.css";
 
 // optional: custom names for specific URL segments
 const labels: Record<string, string> = {

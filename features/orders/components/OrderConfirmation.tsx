@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { PlacedOrderSummary } from "@/features/orders/types";
 import { formatPrice } from "@/features/orders/format-price";
 import PaymentCheckoutButton from "@/features/orders/components/PaymentCheckoutButton";
-import styles from "@/features/orders/components/PlaceOrderForm.module.css";
+import styles from "@/theme/features/orders/components/PlaceOrderForm.module.css";
 
 type Props = {
   orderNumber: string;

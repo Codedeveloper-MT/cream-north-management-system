@@ -1,5 +1,5 @@
 import StorefrontMenu from "@/features/menu/components/StorefrontMenu";
-import styles from "./menu.module.css";
+import styles from "@/theme/app/menu/menu.module.css";
 
 export default function MenuPage() {
   return (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import styles from "@/features/orders/components/PaymentSuccess.module.css";
+import styles from "@/theme/features/orders/components/PaymentSuccess.module.css";
 
 export default function PaymentSuccessPage() {
   return (

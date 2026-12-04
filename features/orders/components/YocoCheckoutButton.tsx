@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import styles from "@/features/orders/components/YocoCheckoutButton.module.css";
+import styles from "@/theme/features/orders/components/YocoCheckoutButton.module.css";
 
 type Props = {
   orderNumber: string;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import styles from "@/components/layout/management.module.css";
+import styles from "@/theme/components/layout/management.module.css";
 
 
 export function ManagementNav() {

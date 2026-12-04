@@ -8,7 +8,10 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { isLoggedIn, signOutCurrentUser } from "@/features/auth/services/auth";
+import {
+  isCustomerLoggedIn,
+  signOutCurrentUser,
+} from "@/features/auth/services/auth";
 
 type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
@@ -31,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshAuth = useCallback(async () => {
     try {
-      const authenticated = await isLoggedIn();
+      const authenticated = await isCustomerLoggedIn();
       setStatus(authenticated ? "authenticated" : "unauthenticated");
       setError(null);
     } catch (cause) {
@@ -55,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    void isLoggedIn()
+    void isCustomerLoggedIn()
       .then((authenticated) => {
         if (!active) return;
         setStatus(authenticated ? "authenticated" : "unauthenticated");

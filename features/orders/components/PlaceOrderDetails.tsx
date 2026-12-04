@@ -4,7 +4,7 @@ import type { UserProfile } from "@/features/auth/services/auth";
 import type { DeliveryEstimate } from "@/features/orders/services/delivery-estimate";
 import type { Fulfillment } from "@/features/orders/types";
 import { formatPrice } from "@/features/orders/format-price";
-import styles from "@/features/orders/components/PlaceOrderForm.module.css";
+import styles from "@/theme/features/orders/components/PlaceOrderForm.module.css";
 
 type Props = {
   profile: UserProfile | null;

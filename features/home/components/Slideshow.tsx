@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import styles from "@/features/home/components/Slideshow.module.css";
+import styles from "@/theme/features/home/components/Slideshow.module.css";
 
 import img1 from "@/public/images/image1.jpg";
 import img2 from "@/public/images/image2.jpg";

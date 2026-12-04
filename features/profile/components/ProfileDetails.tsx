@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentProfile } from "@/features/auth/services/auth";
 import type { UserProfile } from "@/features/auth/services/auth";
-import styles from "@/features/profile/components/ProfileDetails.module.css";
+import styles from "@/theme/features/profile/components/ProfileDetails.module.css";
 
 export default function ProfileDetails() {
   const [profile, setProfile] = useState<UserProfile | null>(null);

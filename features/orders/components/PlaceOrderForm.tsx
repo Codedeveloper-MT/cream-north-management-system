@@ -17,7 +17,7 @@ import OrderConfirmation from "@/features/orders/components/OrderConfirmation";
 import PlaceOrderDetails from "@/features/orders/components/PlaceOrderDetails";
 import type { Fulfillment, PlacedOrderSummary } from "@/features/orders/types";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/orders/components/PlaceOrderForm.module.css";
+import styles from "@/theme/features/orders/components/PlaceOrderForm.module.css";
 
 function getOrderErrorMessage(cause: unknown): string {
   if (

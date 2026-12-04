@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getCustomerBookings,
   type CustomerBooking,
 } from "@/features/booking/services/bookings";
 import { createClient } from "@/lib/supabase/client";
-import styles from "@/features/booking/components/CustomerBookingManagement.module.css";
+import styles from "@/theme/features/booking/components/CustomerBookingManagement.module.css";
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(
@@ -27,6 +27,11 @@ export default function CustomerBookingManagement() {
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [eventTypeFilter, setEventTypeFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -78,6 +83,51 @@ export default function CustomerBookingManagement() {
     };
   }, [router]);
 
+  const eventTypes = useMemo(
+    () => Array.from(new Set(bookings.map((booking) => booking.eventType))).sort(),
+    [bookings],
+  );
+  const dateRangeError =
+    dateFrom && dateTo && dateFrom > dateTo
+      ? "The start date must be on or before the end date."
+      : null;
+  const filteredBookings = useMemo(() => {
+    const searchTerm = query.trim().toLowerCase();
+    return bookings.filter((booking) => {
+      const matchesStatus =
+        statusFilter === "all" || booking.status === statusFilter;
+      const matchesEventType =
+        eventTypeFilter === "all" || booking.eventType === eventTypeFilter;
+      const matchesDate =
+        (!dateFrom || booking.eventDate >= dateFrom) &&
+        (!dateTo || booking.eventDate <= dateTo);
+      const searchableText = [
+        booking.booking_reference,
+        booking.customer_name,
+        booking.customer_phone,
+        booking.customer_email,
+        booking.eventType,
+        booking.venue,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return (
+        matchesStatus &&
+        matchesEventType &&
+        matchesDate &&
+        searchableText.includes(searchTerm)
+      );
+    });
+  }, [bookings, dateFrom, dateTo, eventTypeFilter, query, statusFilter]);
+
+  function clearFilters() {
+    setQuery("");
+    setStatusFilter("all");
+    setEventTypeFilter("all");
+    setDateFrom("");
+    setDateTo("");
+  }
+
   return (
     <section className={styles.page}>
       <p className={styles.eyebrow}>Management</p>
@@ -92,8 +142,86 @@ export default function CustomerBookingManagement() {
         <div className={styles.empty}>There are no customer bookings yet.</div>
       )}
 
+      {!loading && !error && bookings.length > 0 && (
+        <>
+          <section className={styles.filters} aria-label="Filter customer bookings">
+            <label className={styles.searchField}>
+              <span>Search bookings</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Reference, customer, phone, email, venue"
+              />
+            </label>
+            <label>
+              <span>Status</span>
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </label>
+            <label>
+              <span>Event type</span>
+              <select
+                value={eventTypeFilter}
+                onChange={(event) => setEventTypeFilter(event.target.value)}
+              >
+                <option value="all">All event types</option>
+                {eventTypes.map((eventType) => (
+                  <option value={eventType} key={eventType}>{eventType}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Event date from</span>
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(event) => setDateFrom(event.target.value)}
+              />
+            </label>
+            <label>
+              <span>Event date to</span>
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(event) => setDateTo(event.target.value)}
+              />
+            </label>
+            <button type="button" className={styles.clearFilters} onClick={clearFilters}>
+              Clear filters
+            </button>
+          </section>
+          {dateRangeError && (
+            <p className={styles.error} role="alert">{dateRangeError}</p>
+          )}
+          <p className={styles.resultCount} aria-live="polite">
+            Showing {filteredBookings.length} of {bookings.length} bookings
+          </p>
+        </>
+      )}
+
+      {!loading &&
+        !error &&
+        !dateRangeError &&
+        bookings.length > 0 &&
+        filteredBookings.length === 0 && (
+        <div className={styles.empty}>
+          No bookings match these filters. Try changing or clearing the filters.
+        </div>
+      )}
+
       <div className={styles.bookings}>
-        {bookings.map((booking) => (
+        {!dateRangeError && filteredBookings.map((booking) => (
           <article className={styles.booking} key={booking.id}>
             <header className={styles.header}>
               <div>

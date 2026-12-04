@@ -167,6 +167,29 @@
   object-fit: cover;
 }
 
+.imageButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.photoCount {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  padding: 0.35rem 0.6rem;
+  color: #fff;
+  background: rgb(28 25 23 / 78%);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .imagePlaceholder {
   display: grid;
   width: 100%;
@@ -181,6 +204,7 @@
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
+  pointer-events: none;
   padding: 0.35rem 0.65rem;
   color: #fff;
   background: #a12a2a;
@@ -267,9 +291,125 @@
 }
 
 .addButton:focus-visible,
-.errorLink:focus-visible {
+.errorLink:focus-visible,
+.imageButton:focus-visible,
+.galleryClose:focus-visible,
+.galleryNav:focus-visible,
+.galleryThumbnail:focus-visible {
   outline: 2px solid #1c1917;
   outline-offset: 2px;
+}
+
+.galleryOverlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 4vw, 2rem);
+  background: rgb(28 25 23 / 82%);
+}
+
+.galleryDialog {
+  width: min(64rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 1.1rem;
+  background: #fff;
+  border: 1px solid #e8e1d6;
+  border-radius: 1rem;
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 35%);
+}
+
+.galleryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.galleryHeader h2 {
+  margin: 0;
+  color: #1c1917;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+}
+
+.galleryClose,
+.galleryNav {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: #1c1917;
+  background: #fffaf0;
+  border: 1px solid #e8e1d6;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.galleryViewer {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.galleryFigure {
+  min-width: 0;
+  margin: 0;
+}
+
+.galleryImage {
+  display: block;
+  width: 100%;
+  max-height: min(65vh, 42rem);
+  object-fit: contain;
+  background: #f5f0e8;
+  border-radius: 0.65rem;
+}
+
+.galleryCaption {
+  margin-top: 0.5rem;
+  color: #78716c;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.galleryThumbnails {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  padding: 0.15rem 0.1rem 0.4rem;
+}
+
+.galleryThumbnail {
+  flex: 0 0 auto;
+  padding: 0.2rem;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.galleryThumbnail img {
+  display: block;
+  width: 5.6rem;
+  height: 3.9rem;
+  object-fit: cover;
+  border-radius: 0.3rem;
+}
+
+.galleryThumbnailActive {
+  border-color: #b7791f;
 }
 
 .message,
@@ -321,5 +461,24 @@
 
   .cartSummary strong {
     flex: 1;
+  }
+
+  .galleryOverlay {
+    padding: 0.5rem;
+  }
+
+  .galleryDialog {
+    max-height: calc(100dvh - 1rem);
+    padding: 0.75rem;
+  }
+
+  .galleryViewer {
+    grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem;
+    gap: 0.35rem;
+  }
+
+  .galleryNav {
+    width: 2.2rem;
+    height: 2.2rem;
   }
 }

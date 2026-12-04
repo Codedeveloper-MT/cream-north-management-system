@@ -11,8 +11,8 @@ import {
   isAuthSessionMissingError,
   isStaffLoggedIn,
 } from "@/features/auth/services/auth";
-import styles from "./dashboard.module.css";
-import managementStyles from "@/components/layout/management.module.css";
+import styles from "@/theme/app/management/dashboard/dashboard.module.css";
+import managementStyles from "@/theme/components/layout/management.module.css";
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat("en-ZA", {
@@ -24,16 +24,45 @@ function formatPrice(value: number): string {
 function formatTrend(current: number, previous: number) {
   if (previous === 0) {
     return {
-      label: current === 0 ? "No activity yesterday" : "New since yesterday",
+      label: current === 0 ? "No activity in previous period" : "New vs previous period",
       isPositive: true,
     };
   }
 
   const percentage = ((current - previous) / previous) * 100;
   return {
-    label: `${percentage >= 0 ? "↑" : "↓"} ${Math.abs(percentage).toFixed(1)}% vs yesterday`,
+    label: `${percentage >= 0 ? "↑" : "↓"} ${Math.abs(percentage).toFixed(1)}% vs previous period`,
     isPositive: percentage >= 0,
   };
+}
+
+function getSouthAfricanDate(): string {
+  const dateParts = new Intl.DateTimeFormat("en-ZA", {
+    timeZone: "Africa/Johannesburg",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    dateParts.find((entry) => entry.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function shiftDate(dateValue: string, days: number): string {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+function formatSalesDate(dateValue: string, showWeekday: boolean): string {
+  const date = new Date(`${dateValue}T12:00:00+02:00`);
+  return new Intl.DateTimeFormat(
+    "en-ZA",
+    showWeekday
+      ? { weekday: "short", timeZone: "Africa/Johannesburg" }
+      : { day: "numeric", month: "short", timeZone: "Africa/Johannesburg" },
+  ).format(date);
 }
 
 function getOrderStatus(status: string): string {
@@ -49,6 +78,11 @@ export default function ManagementDashboardPage() {
   const [summary, setSummary] = useState<StaffDashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [period, setPeriod] = useState<"today" | "last7" | "last30" | "custom">("last7");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
+  const [orderStatus, setOrderStatus] = useState("all");
+  const [orderQuery, setOrderQuery] = useState("");
   const [todayLabel, setTodayLabel] = useState("");
   const [greeting, setGreeting] = useState("Welcome back");
   const [showLoginSuccess, setShowLoginSuccess] = useState(false);
@@ -98,13 +132,52 @@ export default function ManagementDashboardPage() {
     let active = true;
 
     async function loadDashboard() {
+      const today = getSouthAfricanDate();
+      const startDate =
+        period === "today"
+          ? today
+          : period === "last7"
+            ? shiftDate(today, -6)
+            : period === "last30"
+              ? shiftDate(today, -29)
+              : customStart;
+      const endDate = period === "custom" ? customEnd : today;
+      const rangeDays =
+        startDate && endDate
+          ? (Date.parse(`${endDate}T00:00:00Z`) -
+              Date.parse(`${startDate}T00:00:00Z`)) /
+            86_400_000 +
+            1
+          : 0;
+
+      if (
+        !startDate ||
+        !endDate ||
+        endDate < startDate ||
+        rangeDays > 90
+      ) {
+        setSummary(null);
+        setLoading(false);
+        setError(
+          !startDate || !endDate
+            ? "Choose both dates to view a custom report."
+            : endDate < startDate
+              ? "The start date must be on or before the end date."
+              : "Choose a custom range of 90 days or less.",
+        );
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+      setSummary(null);
       try {
         if (!(await isStaffLoggedIn())) {
           router.replace("/management/manangement-system");
           return;
         }
 
-        const data = await getStaffDashboardSummary();
+        const data = await getStaffDashboardSummary(startDate, endDate);
         if (active) setSummary(data);
       } catch (cause) {
         if (active) {
@@ -127,21 +200,47 @@ export default function ManagementDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [customEnd, customStart, period, router]);
 
   const salesTrend = useMemo(
-    () => summary && formatTrend(summary.todaySales, summary.yesterdaySales),
+    () =>
+      summary &&
+      formatTrend(summary.periodSales, summary.previousPeriodSales),
     [summary],
   );
   const ordersTrend = useMemo(
     () =>
       summary &&
-      formatTrend(summary.todayOrderCount, summary.yesterdayOrderCount),
+      formatTrend(summary.periodOrderCount, summary.previousPeriodOrderCount),
     [summary],
   );
-  const completionRate = summary && summary.todayOrderCount > 0
-    ? Math.round((summary.completedCount / summary.todayOrderCount) * 100)
+  const completionRate = summary && summary.periodOrderCount > 0
+    ? Math.round((summary.completedCount / summary.periodOrderCount) * 100)
     : 0;
+  const periodLabel =
+    period === "today"
+      ? "Today"
+      : period === "last7"
+        ? "Last 7 days"
+        : period === "last30"
+          ? "Last 30 days"
+          : "Custom range";
+  const filteredRecentOrders = useMemo(() => {
+    if (!summary) return [];
+    const searchTerm = orderQuery.trim().toLowerCase();
+    return summary.recentOrders.filter((order) => {
+      const matchesStatus = orderStatus === "all" || order.status === orderStatus;
+      const matchesSearch = [
+        order.orderNumber,
+        order.customerName,
+        getOrderStatus(order.status),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm);
+      return matchesStatus && matchesSearch;
+    });
+  }, [orderQuery, orderStatus, summary]);
   const chartMaximum = Math.max(
     ...(summary?.dailySales.map((day) => day.total) ?? [0]),
     1,
@@ -168,34 +267,87 @@ export default function ManagementDashboardPage() {
         </div>
       </header>
 
+      <section className={styles.filters} aria-label="Dashboard filters">
+        <label>
+          <span>Report period</span>
+          <select
+            value={period}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              if (
+                value === "today" ||
+                value === "last7" ||
+                value === "last30" ||
+                value === "custom"
+              ) {
+                setPeriod(value);
+              }
+            }}
+          >
+            <option value="today">Today</option>
+            <option value="last7">Last 7 days</option>
+            <option value="last30">Last 30 days</option>
+            <option value="custom">Custom date range</option>
+          </select>
+        </label>
+        {period === "custom" && (
+          <>
+            <label>
+              <span>From</span>
+              <input
+                type="date"
+                value={customStart}
+                max={customEnd || getSouthAfricanDate()}
+                onChange={(event) => setCustomStart(event.target.value)}
+              />
+            </label>
+            <label>
+              <span>To</span>
+              <input
+                type="date"
+                value={customEnd}
+                min={customStart || undefined}
+                max={getSouthAfricanDate()}
+                onChange={(event) => setCustomEnd(event.target.value)}
+              />
+            </label>
+          </>
+        )}
+        <p>Custom reports can cover up to 90 days. Comparisons use the previous equal-length period.</p>
+      </section>
+
       <section className={styles.overview} aria-labelledby="overview-title">
         <div className={styles.sectionHeading}>
           <div>
             <h2 id="overview-title">Business overview</h2>
-            <p>Here&apos;s what&apos;s happening at Cream North today.</p>
+            <p>Here&apos;s what&apos;s happening at Cream North for {periodLabel.toLowerCase()}.</p>
           </div>
         </div>
 
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {loading && <p className={styles.loading} role="status">Loading today&apos;s business overview…</p>}
+        {loading && (
+          <p className={styles.loading} role="status">
+            Loading {periodLabel.toLowerCase()} business overview…
+          </p>
+        )}
         {!loading && summary && (
           <div className={styles.metrics}>
             <MetricCard
-              label="Today’s sales"
-              value={formatPrice(summary.todaySales)}
+              label={`${periodLabel} sales`}
+              value={formatPrice(summary.periodSales)}
               detail={salesTrend?.label ?? ""}
               positive={salesTrend?.isPositive ?? true}
               icon="R"
               iconTone="gold"
             />
             <MetricCard
-              label="Total orders"
-              value={String(summary.todayOrderCount)}
+              label="Orders in period"
+              value={String(summary.periodOrderCount)}
               detail={ordersTrend?.label ?? ""}
               positive={ordersTrend?.isPositive ?? true}
               icon="▤"
               iconTone="neutral"
-              footer="Today"
+              footer={periodLabel}
             />
             <MetricCard
               label="In progress"
@@ -204,8 +356,8 @@ export default function ManagementDashboardPage() {
               icon="◷"
               iconTone="orange"
               progress={
-                summary.todayOrderCount > 0
-                  ? (summary.inProgressCount / summary.todayOrderCount) * 100
+                summary.periodOrderCount > 0
+                  ? (summary.inProgressCount / summary.periodOrderCount) * 100
                   : 0
               }
             />
@@ -233,8 +385,35 @@ export default function ManagementDashboardPage() {
                 </div>
                 <Link href="/management/customer-orders">View all orders →</Link>
               </div>
+              <div className={styles.orderFilters}>
+                <label>
+                  <span className={styles.srOnly}>Filter orders by status</span>
+                  <select
+                    value={orderStatus}
+                    onChange={(event) => setOrderStatus(event.target.value)}
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="pending">Received</option>
+                    <option value="confirmed">Preparing</option>
+                    <option value="ready">Ready</option>
+                    <option value="completed">Collected</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </label>
+                <label>
+                  <span className={styles.srOnly}>Search recent orders</span>
+                  <input
+                    type="search"
+                    value={orderQuery}
+                    onChange={(event) => setOrderQuery(event.target.value)}
+                    placeholder="Search order or customer"
+                  />
+                </label>
+              </div>
               {summary.recentOrders.length === 0 ? (
                 <p className={styles.empty}>No orders have been recorded yet.</p>
+              ) : filteredRecentOrders.length === 0 ? (
+                <p className={styles.empty}>No recent orders match these filters.</p>
               ) : (
                 <div className={styles.tableWrap}>
                   <table className={styles.orderTable}>
@@ -248,7 +427,7 @@ export default function ManagementDashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {summary.recentOrders.map((order) => (
+                      {filteredRecentOrders.map((order) => (
                         <tr key={order.id}>
                           <td><Link href="/management/customer-orders">#{order.orderNumber}</Link></td>
                           <td>{order.customerName}</td>
@@ -282,9 +461,9 @@ export default function ManagementDashboardPage() {
               <div className={styles.panelHeading}>
                 <div>
                   <h2 id="popular-products-title">Popular products</h2>
-                  <p>Your customers&apos; favourites.</p>
+                  <p>Your customers&apos; favourites for this period.</p>
                 </div>
-                <span className={styles.periodLabel}>This week</span>
+                <span className={styles.periodLabel}>{periodLabel}</span>
               </div>
               {summary.popularProducts.length === 0 ? (
                 <p className={styles.empty}>Paid orders will show your popular products here.</p>
@@ -297,7 +476,7 @@ export default function ManagementDashboardPage() {
                       </span>
                       <span className={styles.productDetails}>
                         <strong>{product.name}</strong>
-                        <small>{product.quantitySold} sold this week</small>
+                        <small>{product.quantitySold} sold in this period</small>
                       </span>
                       <strong className={styles.productPrice}>{formatPrice(product.price)}</strong>
                     </li>
@@ -316,24 +495,25 @@ export default function ManagementDashboardPage() {
               <div className={styles.panelHeading}>
                 <div>
                   <h2 id="sales-snapshot-title">Sales snapshot</h2>
-                  <p>A quick look at your weekly performance.</p>
+                  <p>A quick look at your performance for {periodLabel.toLowerCase()}.</p>
                 </div>
-                <span className={styles.periodLabel}>Last 7 days</span>
+                <span className={styles.periodLabel}>{periodLabel}</span>
               </div>
-              <div className={styles.chart} role="img" aria-label="Paid sales for the last seven days">
+              <div className={styles.chart} role="img" aria-label={`Paid sales for ${periodLabel.toLowerCase()}`}>
                 <div className={styles.chartScale} aria-hidden="true">
                   <span>{formatCompactCurrency(chartMaximum)}</span>
                   <span>{formatCompactCurrency(chartMaximum / 2)}</span>
                   <span>R0</span>
                 </div>
-                <div className={styles.bars}>
+                <div
+                  className={styles.bars}
+                  style={{
+                    gridTemplateColumns: `repeat(${summary.dailySales.length}, minmax(2rem, 1fr))`,
+                  }}
+                >
                   {summary.dailySales.map((day, index) => {
                     const height = Math.max(4, (day.total / chartMaximum) * 100);
-                    const date = new Date(`${day.date}T12:00:00+02:00`);
-                    const label = new Intl.DateTimeFormat("en-ZA", {
-                      weekday: "short",
-                      timeZone: "Africa/Johannesburg",
-                    }).format(date);
+                    const label = formatSalesDate(day.date, summary.dailySales.length <= 7);
                     return (
                       <div className={styles.barColumn} key={day.date}>
                         <div

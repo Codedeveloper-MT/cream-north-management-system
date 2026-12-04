@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import ProductManagement from "@/features/menu/components/ProductManagement";
 import { createClient } from "@/lib/supabase/client";
 
-type StaffRole = "admin" | "staff";
-
 type PageState =
   | { status: "loading" }
   | { status: "redirecting" }
@@ -15,7 +13,6 @@ type PageState =
       status: "ready";
       supabase: ReturnType<typeof createClient>;
       userId: string;
-      role: StaffRole;
     };
 
 export default function UploadingMenuPage() {
@@ -44,7 +41,7 @@ export default function UploadingMenuPage() {
 
         const { data: staff, error: staffError } = await supabase
           .from("staff_profiles")
-          .select("role, is_active")
+          .select("is_active")
           .eq("id", user.id)
           .maybeSingle();
         if (staffError) throw staffError;
@@ -57,16 +54,11 @@ export default function UploadingMenuPage() {
           return;
         }
 
-        if (staff.role !== "admin" && staff.role !== "staff") {
-          throw new Error("Your staff account has an unsupported role.");
-        }
-
         if (active) {
           setPage({
             status: "ready",
             supabase,
             userId: user.id,
-            role: staff.role,
           });
         }
       } catch (cause) {
@@ -102,7 +94,6 @@ export default function UploadingMenuPage() {
     <ProductManagement
       supabase={page.supabase}
       userId={page.userId}
-      role={page.role}
     />
   );
 }
