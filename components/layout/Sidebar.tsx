@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { signOutCurrentUser } from "@/features/auth/services/auth";
-import styles from "@/app/management/management.module.css";
+import styles from "@/components/layout/management.module.css";
 
 export type SidebarIcon = "dashboard" | "create" | "orders" | "products" | "sales" | "logout";
 

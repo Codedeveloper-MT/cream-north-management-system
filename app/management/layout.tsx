@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ManagementNav } from "@/components/layout/ManagementNav";
 import { ManagementFooter } from "@/components/layout/ManagementFooter";
 import Sidebar from "@/components/layout/Sidebar";
-import styles from "@/app/management/management.module.css";
+import styles from "@/components/layout/management.module.css";
 
 export const metadata = {
   title: "Management · Cream North",

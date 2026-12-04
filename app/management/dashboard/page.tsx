@@ -12,7 +12,7 @@ import {
   isStaffLoggedIn,
 } from "@/features/auth/services/auth";
 import styles from "./dashboard.module.css";
-import managementStyles from "../management.module.css";
+import managementStyles from "@/components/layout/management.module.css";
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat("en-ZA", {

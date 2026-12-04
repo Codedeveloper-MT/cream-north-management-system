@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AppShell from "@/components/layout/AppShell";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import "@/theme/tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

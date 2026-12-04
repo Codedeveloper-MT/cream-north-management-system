@@ -2,14 +2,20 @@
 
 ## Project structure
 
-- `app/` contains Next.js App Router routes, layouts, and route-level styles.
-- `features/` contains domain-specific UI and services, grouped by feature such as
-  authentication, menu management, orders, and the customer cart.
-- `components/layout/` contains shared navigation, shell, breadcrumb, and footer
-  components.
-- `lib/` contains shared infrastructure, including the Supabase client.
-- `supabase/migrations/` contains database schema changes. Apply these migrations
-  to the Supabase project used by the app.
+- `app/` contains only the Next.js App Router entry points: pages, layouts, and
+  API route handlers. Keep route-specific styles beside their route.
+- `features/` groups UI and business logic by domain. Put feature-specific UI in
+  `components/`, reusable domain operations in `services/`, and domain types
+  alongside them.
+- `components/common/` is for small components shared across features.
+  `components/layout/` contains the site shell, navigation, and shared layout
+  styles. Keep feature-specific UI inside its feature rather than promoting it
+  to a global component.
+- `theme/` contains global design tokens; `app/globals.css` loads Tailwind and
+  global element styles.
+- `lib/` contains shared infrastructure, including the Supabase clients.
+- `public/` contains static assets. `supabase/migrations/` contains database
+  schema changes; apply these migrations to the Supabase project used by the app.
 
 ## Development
 

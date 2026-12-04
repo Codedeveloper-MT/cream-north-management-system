@@ -1,5 +1,5 @@
-import styles from "@/app/management/management.module.css";
-import CurrentYear from "@/components/layout/CurrentYear";
+import styles from "@/components/layout/management.module.css";
+import CurrentYear from "@/components/common/CurrentYear";
 
 export function ManagementFooter() {
   return (
