@@ -26,6 +26,31 @@
   line-height: 1.5;
 }
 
+.bookingStatus {
+  display: inline-grid;
+  gap: 0.2rem;
+  margin: 0 auto 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #e8c85b;
+  border-radius: 0.75rem;
+  background: #fff7d6;
+  color: #503b05;
+}
+
+.bookingStatus span {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.myBookingsLink {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  color: #704b00;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
 .reference {
   display: grid;
   justify-items: center;
@@ -93,6 +118,34 @@
   font-size: 0.9rem;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .form,
+  .success {
+    background: #171717;
+    color: #ededed;
+  }
+
+  .successNote,
+  .reference span {
+    color: #d4d4d4;
+  }
+
+  .bookingStatus {
+    border-color: #854d0e;
+    background: #422006;
+    color: #fde68a;
+  }
+
+  .myBookingsLink {
+    color: #facc15;
+  }
+
+  .reference {
+    border-color: #854d0e;
+    background: #292524;
+  }
 }
 
 .title {

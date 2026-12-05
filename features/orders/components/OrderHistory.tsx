@@ -10,6 +10,8 @@ import {
 import PaymentCheckoutButton from "@/features/orders/components/PaymentCheckoutButton";
 import styles from "@/theme/features/orders/components/OrderHistory.module.css";
 
+const ORDER_PAGE_SIZE = 5;
+
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-ZA", {
     style: "currency",
@@ -53,6 +55,7 @@ export default function OrderHistory() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [visibleOrderCount, setVisibleOrderCount] = useState(ORDER_PAGE_SIZE);
   const checkoutNotice = useSyncExternalStore(
     subscribeToLocation,
     getCheckoutNotice,
@@ -93,6 +96,11 @@ export default function OrderHistory() {
       )}
       {loading && <p role="status">Loading your orders…</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
+      {!loading && !error && orders.length > 0 && (
+        <p className={styles.resultCount} aria-live="polite">
+          Showing {Math.min(visibleOrderCount, orders.length)} of {orders.length} orders
+        </p>
+      )}
 
       {!loading && !error && orders.length === 0 && (
         <div className={styles.empty} aria-labelledby="empty-orders-title">
@@ -132,7 +140,7 @@ export default function OrderHistory() {
       )}
 
       <div className={styles.orders}>
-        {orders.map((order) => (
+        {orders.slice(0, visibleOrderCount).map((order) => (
           <article className={styles.order} key={order.id}>
             <header className={styles.orderHeader}>
               <div>
@@ -200,6 +208,32 @@ export default function OrderHistory() {
           </article>
         ))}
       </div>
+      {orders.length > ORDER_PAGE_SIZE && (
+        <div className={styles.paginationActions}>
+          {visibleOrderCount < orders.length && (
+            <button
+              type="button"
+              className={styles.viewMoreButton}
+              onClick={() =>
+                setVisibleOrderCount((count) =>
+                  Math.min(count + ORDER_PAGE_SIZE, orders.length),
+                )
+              }
+            >
+              View more orders
+            </button>
+          )}
+          {visibleOrderCount > ORDER_PAGE_SIZE && (
+            <button
+              type="button"
+              className={styles.viewLessButton}
+              onClick={() => setVisibleOrderCount(ORDER_PAGE_SIZE)}
+            >
+              View fewer orders
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -293,14 +293,21 @@ function PriceChangeWorkspace({
   const pendingRequests = requests.filter((request) => request.status === "pending");
   const visibleProducts = useMemo(() => {
     const search = query.trim().toLowerCase();
+    const pendingMenuItemIds = new Set(
+      requests
+        .filter((request) => request.status === "pending")
+        .map((request) => request.menu_item_id)
+    );
     return products.filter(
       (product) =>
-        (filter === "all" || product.status === filter) &&
+        (filter === "all" ||
+          product.status === filter ||
+          (filter === "pending" && pendingMenuItemIds.has(product.id))) &&
         (!search ||
           product.name.toLowerCase().includes(search) ||
           (product.category ?? "").toLowerCase().includes(search))
     );
-  }, [products, query, filter]);
+  }, [products, requests, query, filter]);
   const selectedOriginalPrice = selectedProduct
     ? Number(
         selectedProduct.is_on_sale
@@ -590,15 +597,19 @@ function PriceChangeWorkspace({
                             )}
                           </td>
                           <td>
-                            <span className={`${styles.status} ${styles[`status_${product.status}`]}`}>
-                              {STATUS_LABEL[product.status]}
+                            <span
+                              className={`${styles.status} ${
+                                styles[`status_${pendingRequest ? "pending" : product.status}`]
+                              }`}
+                            >
+                              {pendingRequest
+                                ? "Pending owner approval"
+                                : STATUS_LABEL[product.status]}
                             </span>
                           </td>
                           <td>
                             {pendingRequest ? (
-                              <span className={`${styles.status} ${styles.status_pending}`}>
-                                Pending owner approval
-                              </span>
+                              <span className={styles.subtext}>No changes until reviewed</span>
                             ) : product.status === "approved" ? (
                               <div className={styles.actions}>
                                 <button

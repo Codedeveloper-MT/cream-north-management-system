@@ -20,6 +20,7 @@ import styles from "@/theme/features/menu/components/StorefrontMenu.module.css";
 
 const TABLE = "menu_items";
 const IMAGE_BUCKET = "menu-item";
+const PRODUCT_PAGE_SIZE = 8;
 
 type StoreProduct = {
   id: string;
@@ -72,6 +73,7 @@ export default function StorefrontMenu() {
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [visibleProductCount, setVisibleProductCount] = useState(PRODUCT_PAGE_SIZE);
   const [gallery, setGallery] = useState<ProductGalleryState | null>(null);
   const galleryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const galleryCloseRef = useRef<HTMLButtonElement | null>(null);
@@ -235,6 +237,7 @@ export default function StorefrontMenu() {
 
     return matchesCategory && searchableText.includes(normalizedQuery);
   });
+  const displayedProducts = visibleProducts.slice(0, visibleProductCount);
 
   if (loading) {
     return (
@@ -286,7 +289,10 @@ export default function StorefrontMenu() {
               <input
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setVisibleProductCount(PRODUCT_PAGE_SIZE);
+                }}
                 placeholder="Search by item or description"
               />
             </label>
@@ -298,7 +304,10 @@ export default function StorefrontMenu() {
                     type="button"
                     aria-pressed={selectedCategory === null}
                     className={selectedCategory === null ? styles.filterActive : styles.filter}
-                    onClick={() => setSelectedCategory(null)}
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setVisibleProductCount(PRODUCT_PAGE_SIZE);
+                    }}
                   >
                     All
                   </button>
@@ -308,7 +317,10 @@ export default function StorefrontMenu() {
                       key={category}
                       aria-pressed={selectedCategory === category}
                       className={selectedCategory === category ? styles.filterActive : styles.filter}
-                      onClick={() => setSelectedCategory(category)}
+                      onClick={() => {
+                        setSelectedCategory(category);
+                        setVisibleProductCount(PRODUCT_PAGE_SIZE);
+                      }}
                     >
                       {category}
                     </button>
@@ -317,7 +329,7 @@ export default function StorefrontMenu() {
               </div>
             )}
             <p className={styles.resultCount} aria-live="polite">
-              Showing {visibleProducts.length} of {products.length} items
+              Showing {displayedProducts.length} of {visibleProducts.length} matching items
             </p>
           </div>
 
@@ -331,6 +343,7 @@ export default function StorefrontMenu() {
                 onClick={() => {
                   setQuery("");
                   setSelectedCategory(null);
+                  setVisibleProductCount(PRODUCT_PAGE_SIZE);
                 }}
               >
                 Clear filters
@@ -338,7 +351,7 @@ export default function StorefrontMenu() {
             </div>
           ) : (
             <div className={styles.grid}>
-              {visibleProducts.map((product) => (
+              {displayedProducts.map((product) => (
             <article className={styles.card} key={product.id}>
               <div className={styles.imageWrap}>
                 {product.imageUrls.length > 0 ? (
@@ -405,6 +418,32 @@ export default function StorefrontMenu() {
               </div>
             </article>
           ))}
+            </div>
+          )}
+          {visibleProducts.length > PRODUCT_PAGE_SIZE && (
+            <div className={styles.paginationActions}>
+              {displayedProducts.length < visibleProducts.length && (
+                <button
+                  type="button"
+                  className={styles.viewMore}
+                  onClick={() =>
+                    setVisibleProductCount((count) =>
+                      Math.min(count + PRODUCT_PAGE_SIZE, visibleProducts.length),
+                    )
+                  }
+                >
+                  View more items
+                </button>
+              )}
+              {visibleProductCount > PRODUCT_PAGE_SIZE && (
+                <button
+                  type="button"
+                  className={styles.viewLess}
+                  onClick={() => setVisibleProductCount(PRODUCT_PAGE_SIZE)}
+                >
+                  View fewer items
+                </button>
+              )}
             </div>
           )}
         </>

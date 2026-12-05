@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -66,6 +67,9 @@ interface Props {
 }
 
 type ModalState = { mode: "add" } | { mode: "edit"; item: Product } | null;
+type ConfirmationState =
+  | { action: "remove" | "resubmit"; item: Product }
+  | null;
 type Filter = "all" | ProductStatus;
 
 const STATUS_LABEL: Record<ProductStatus, string> = {
@@ -87,8 +91,12 @@ export default function ProductManagement({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [modal, setModal] = useState<ModalState>(null);
+  const [confirmation, setConfirmation] = useState<ConfirmationState>(null);
+  const [confirmationError, setConfirmationError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmingAction, setConfirmingAction] = useState(false);
   const [resubmittingItemId, setResubmittingItemId] = useState<string | null>(null);
+  const confirmationDialogRef = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState({ name: "", category: "", price: "", note: "" });
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
@@ -119,6 +127,14 @@ export default function ProductManagement({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [modal]);
+
+  useEffect(() => {
+    const dialog = confirmationDialogRef.current;
+    if (!dialog) return;
+
+    if (confirmation && !dialog.open) dialog.showModal();
+    if (!confirmation && dialog.open) dialog.close();
+  }, [confirmation]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -314,48 +330,62 @@ export default function ProductManagement({
     await load();
   };
 
-  const run = async (action: PromiseLike<{ error: { message: string } | null }>) => {
-    const { error } = await action;
-    if (error) setError(error.message);
-    else load();
-  };
-
   const withdraw = (item: Product) => {
-    if (window.confirm(`Remove "${item.name}"?`)) {
-      run(supabase.from(TABLE).delete().eq("id", item.id));
-    }
+    setConfirmationError(null);
+    setConfirmation({ action: "remove", item });
   };
 
-  const requestOwnerApproval = async (item: Product) => {
-    if (
-      !window.confirm(
-        `Send "${item.name}" back to the owner for approval? It will be hidden from customers until approved.`
-      )
-    ) {
-      return;
-    }
+  const requestOwnerApproval = (item: Product) => {
+    setConfirmationError(null);
+    setConfirmation({ action: "resubmit", item });
+  };
 
-    setResubmittingItemId(item.id);
+  const confirmAction = async () => {
+    if (!confirmation || confirmingAction) return;
+
+    const { action, item } = confirmation;
+    setConfirmingAction(true);
+    setConfirmationError(null);
     setError(null);
     setSuccessMessage(null);
     try {
-      const { error: requestError } = await supabase.rpc(
-        "resubmit_own_menu_item_for_approval",
-        { p_menu_item_id: item.id }
-      );
-      if (requestError) throw requestError;
+      if (action === "remove") {
+        const { error: removeError } = await supabase
+          .from(TABLE)
+          .delete()
+          .eq("id", item.id);
+        if (removeError) throw removeError;
 
-      setFilter("pending");
-      setQuery("");
-      setSuccessMessage(
-        `"${item.name}" is pending owner approval and has been removed from the live menu.`
-      );
+        setItems((current) => current.filter((product) => product.id !== item.id));
+        setConfirmation(null);
+        setSuccessMessage(`"${item.name}" was removed.`);
+      } else {
+        setResubmittingItemId(item.id);
+        const { error: requestError } = await supabase.rpc(
+          "resubmit_own_menu_item_for_approval",
+          { p_menu_item_id: item.id }
+        );
+        if (requestError) throw requestError;
+
+        setConfirmation(null);
+        setFilter("pending");
+        setQuery("");
+        setSuccessMessage(
+          `"${item.name}" is pending owner approval and has been removed from the live menu.`
+        );
+      }
       await load();
     } catch (cause) {
-      setError(
-        getErrorMessage(cause, "Unable to send this product for owner approval.")
+      setConfirmationError(
+        getErrorMessage(
+          cause,
+          action === "remove"
+            ? "Unable to remove this product."
+            : "Unable to send this product for owner approval."
+        )
       );
     } finally {
+      setConfirmingAction(false);
       setResubmittingItemId(null);
     }
   };
@@ -363,7 +393,17 @@ export default function ProductManagement({
   const renderActions = (item: Product): ReactNode => {
     const own = item.created_by === userId;
 
-    if (own && item.status !== "approved") {
+    if (own && item.status === "pending") {
+      return (
+        <button
+          className="pm-link pm-link--no"
+          onClick={() => withdraw(item)}
+        >
+          Remove
+        </button>
+      );
+    }
+    if (own && item.status === "rejected") {
       return (
         <>
           <button className="pm-link" onClick={() => openEdit(item)}>Edit</button>
@@ -376,7 +416,7 @@ export default function ProductManagement({
         <button
           className="pm-link"
           disabled={resubmittingItemId !== null}
-          onClick={() => void requestOwnerApproval(item)}
+          onClick={() => requestOwnerApproval(item)}
         >
           {resubmittingItemId === item.id ? "Submitting…" : "Send for approval"}
         </button>
@@ -638,6 +678,75 @@ export default function ProductManagement({
             </div>
           </form>
         </div>
+      )}
+
+      {confirmation && (
+        <dialog
+          ref={confirmationDialogRef}
+          className="pm-confirm"
+          aria-labelledby="pm-confirm-title"
+          aria-describedby="pm-confirm-message"
+          onClose={() => {
+            setConfirmation(null);
+            setConfirmationError(null);
+          }}
+          onCancel={(event) => {
+            if (confirmingAction) event.preventDefault();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !confirmingAction) {
+              setConfirmation(null);
+            }
+          }}
+        >
+          <div className="pm-confirm-content">
+            <p className="pm-confirm-eyebrow">
+              {confirmation.action === "remove" ? "Remove product" : "Owner approval"}
+            </p>
+            <h2 id="pm-confirm-title">
+              {confirmation.action === "remove"
+                ? "Remove this product?"
+                : "Send this product for approval?"}
+            </h2>
+            <p id="pm-confirm-message">
+              {confirmation.action === "remove"
+                ? `Remove "${confirmation.item.name}"? This cannot be undone.`
+                : `Send "${confirmation.item.name}" back to the owner for approval? It will be hidden from customers until approved.`}
+            </p>
+            {confirmationError && (
+              <p className="pm-confirm-error" role="alert" aria-live="assertive">
+                {confirmationError}
+              </p>
+            )}
+            <div className="pm-confirm-actions">
+              <button
+                type="button"
+                className="pm-confirm-cancel"
+                disabled={confirmingAction}
+                onClick={() => setConfirmation(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                autoFocus
+                className={`pm-confirm-submit ${
+                  confirmation.action === "remove" ? "pm-confirm-submit--danger" : ""
+                }`}
+                disabled={confirmingAction}
+                onClick={() => void confirmAction()}
+              >
+                {confirmingAction
+                  ? confirmation.action === "remove"
+                    ? "Removing…"
+                    : "Sending…"
+                  : confirmation.action === "remove"
+                    ? "Remove product"
+                    : "Send for approval"}
+              </button>
+            </div>
+          </div>
+        </dialog>
       )}
     </>
   );

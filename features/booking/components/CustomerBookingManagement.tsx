@@ -3,11 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  BOOKING_STATUS_LABELS,
+  BOOKING_STATUS_VALUES,
   getCustomerBookings,
+  updateCustomerBookingStatus,
+  type BookingStatus,
   type CustomerBooking,
 } from "@/features/booking/services/bookings";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/theme/features/booking/components/CustomerBookingManagement.module.css";
+
+const STAFF_STATUS_ACTIONS: readonly {
+  status: BookingStatus;
+  label: string;
+}[] = [
+  { status: "reviewing", label: "Review your booking" },
+  { status: "attending", label: "Attending booking" },
+  { status: "waiting_approval", label: "Waiting for approval" },
+  { status: "waiting_call", label: "Wait for a call" },
+  { status: "confirmed", label: "Confirm booking" },
+  { status: "completed", label: "Mark completed" },
+  { status: "cancelled", label: "Cancel booking" },
+];
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(
@@ -27,11 +44,17 @@ export default function CustomerBookingManagement() {
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<BookingStatus | "all">("all");
   const [eventTypeFilter, setEventTypeFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [updatingBooking, setUpdatingBooking] = useState<{
+    id: string;
+    status: BookingStatus;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +105,36 @@ export default function CustomerBookingManagement() {
       active = false;
     };
   }, [router]);
+
+  async function handleStatusUpdate(
+    booking: CustomerBooking,
+    status: BookingStatus,
+  ) {
+    if (booking.status === status || updatingBooking) return;
+
+    setUpdatingBooking({ id: booking.id, status });
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      await updateCustomerBookingStatus(booking.id, status);
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === booking.id ? { ...item, status } : item,
+        ),
+      );
+      setActionNotice(
+        `${booking.booking_reference} updated: ${BOOKING_STATUS_LABELS[status]}.`,
+      );
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update the booking status.",
+      );
+    } finally {
+      setUpdatingBooking(null);
+    }
+  }
 
   const eventTypes = useMemo(
     () => Array.from(new Set(bookings.map((booking) => booking.eventType))).sort(),
@@ -138,6 +191,8 @@ export default function CustomerBookingManagement() {
 
       {loading && <p role="status">Loading customer bookings…</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
+      {actionError && <p className={styles.error} role="alert">{actionError}</p>}
+      {actionNotice && <p className={styles.notice} role="status">{actionNotice}</p>}
       {!loading && !error && bookings.length === 0 && (
         <div className={styles.empty}>There are no customer bookings yet.</div>
       )}
@@ -158,13 +213,21 @@ export default function CustomerBookingManagement() {
               <span>Status</span>
               <select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setStatusFilter(
+                    value === "all"
+                      ? "all"
+                      : BOOKING_STATUS_VALUES.find((status) => status === value) ?? "all",
+                  );
+                }}
               >
                 <option value="all">All statuses</option>
-                <option value="pending">Pending</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                {BOOKING_STATUS_VALUES.map((status) => (
+                  <option value={status} key={status}>
+                    {BOOKING_STATUS_LABELS[status]}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
@@ -228,7 +291,9 @@ export default function CustomerBookingManagement() {
                 <h2>{booking.booking_reference}</h2>
                 <p>Submitted {formatSubmittedAt(booking.created_at)}</p>
               </div>
-              <span className={styles.status}>{booking.status}</span>
+              <span className={styles.status} data-status={booking.status}>
+                {BOOKING_STATUS_LABELS[booking.status]}
+              </span>
             </header>
 
             <dl className={styles.details}>
@@ -249,6 +314,31 @@ export default function CustomerBookingManagement() {
               <h3>Event description</h3>
               <p>{booking.description}</p>
             </div>
+
+            <section
+              className={styles.statusActions}
+              aria-label={`Update status for booking ${booking.booking_reference}`}
+            >
+              <h3>Update booking status</h3>
+              <div className={styles.statusActionButtons}>
+                {STAFF_STATUS_ACTIONS.map(({ status, label }) => (
+                  <button
+                    className={`${styles.statusAction} ${
+                      booking.status === status ? styles.statusActionCurrent : ""
+                    }`}
+                    type="button"
+                    key={status}
+                    disabled={updatingBooking !== null || booking.status === status}
+                    onClick={() => void handleStatusUpdate(booking, status)}
+                  >
+                    {updatingBooking?.id === booking.id &&
+                    updatingBooking.status === status
+                      ? "Saving…"
+                      : label}
+                  </button>
+                ))}
+              </div>
+            </section>
           </article>
         ))}
       </div>

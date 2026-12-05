@@ -17,6 +17,7 @@ const publicLinks = [
 const authenticatedLinks = [
   ...publicLinks.filter(({ href }) => href !== "/my-account"),
   { href: "/order", label: "My Orders" },
+  { href: "/my-bookings", label: "My Bookings" },
   { href: "/profile", label: "My Profile" },
 ];
 

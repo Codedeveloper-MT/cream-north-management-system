@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import Link from "next/link";
 import {
   getCurrentProfile,
   type UserProfile,
 } from "@/features/auth/services/auth";
 import {
+  BOOKING_STATUS_LABELS,
   submitBookingRequest,
   type BookingRequest,
+  type BookingStatus,
 } from "@/features/booking/services/bookings";
 import styles from "@/theme/features/booking/components/BookingForm.module.css";
 
@@ -28,6 +31,7 @@ type SubmittedBooking = {
   eventType: string;
   eventDate: string;
   whatsAppUrl: string;
+  status: BookingStatus;
 };
 
 function getErrorMessage(cause: unknown): string {
@@ -134,6 +138,7 @@ export default function BookingForm() {
         eventType: booking.eventType,
         eventDate: booking.eventDate,
         whatsAppUrl: `https://wa.me/27794774962?text=${encodeURIComponent(message)}`,
+        status: "pending",
       });
     } catch (cause) {
       setSubmitError(getErrorMessage(cause));
@@ -163,6 +168,13 @@ export default function BookingForm() {
           Your {submittedBooking.eventType.toLowerCase()} request for{" "}
           {submittedBooking.eventDate} is saved for the Cream North team.
         </p>
+        <p className={styles.bookingStatus}>
+          <span>Current status</span>
+          <strong>{BOOKING_STATUS_LABELS[submittedBooking.status]}</strong>
+        </p>
+        <Link className={styles.myBookingsLink} href="/my-bookings">
+          View all my bookings
+        </Link>
         <div className={styles.contactActions}>
           <a className={styles.submit} href="tel:+27794774962">
             Call 079 477 4962

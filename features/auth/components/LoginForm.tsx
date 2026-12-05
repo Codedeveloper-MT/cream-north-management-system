@@ -34,7 +34,7 @@ export function LoginForm({
   useEffect(() => {
     if (status !== "authenticated") return;
 
-    router.replace(getSafeNextPath(window.location.search, "/"));
+    router.replace(getSafeNextPath(window.location.search));
     router.refresh();
   }, [router, status]);
 

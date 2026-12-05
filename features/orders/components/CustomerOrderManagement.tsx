@@ -86,7 +86,10 @@ export default function CustomerOrderManagement() {
   const [orderNumberFilter, setOrderNumberFilter] = useState("");
   const [orderDateFilter, setOrderDateFilter] = useState("");
   const normalizedOrderNumberFilter = orderNumberFilter.trim().toUpperCase();
-  const filteredOrders = orders.filter((order) => {
+  const activeOrders = orders.filter(
+    (order) => order.status !== "completed" && order.status !== "cancelled",
+  );
+  const filteredOrders = activeOrders.filter((order) => {
     const matchesOrderNumber =
       !normalizedOrderNumberFilter ||
       order.order_number.toUpperCase().includes(normalizedOrderNumberFilter);
@@ -201,7 +204,7 @@ export default function CustomerOrderManagement() {
           <p className={styles.eyebrow}>Operations</p>
           <h1 className={styles.title}>Customer orders</h1>
           <p className={styles.description}>
-            Review customer requests, payment, and fulfillment in one place.
+            Review customer orders and update fulfillment. Collected and cancelled orders are kept in records but hidden from this active list.
           </p>
         </div>
       </header>
@@ -214,7 +217,7 @@ export default function CustomerOrderManagement() {
       {!loading && !error && (
         <div className={styles.summary} aria-label="Order overview">
           <article className={styles.summaryCard}>
-            <span>Orders found</span>
+            <span>Active orders found</span>
             <strong>{filteredOrders.length}</strong>
           </article>
           <article className={styles.summaryCard}>
@@ -228,7 +231,7 @@ export default function CustomerOrderManagement() {
         </div>
       )}
 
-      {!loading && !error && orders.length > 0 && (
+      {!loading && !error && activeOrders.length > 0 && (
         <div
           className={styles.filters}
           role="group"
@@ -263,7 +266,7 @@ export default function CustomerOrderManagement() {
             Clear filters
           </button>
           <p className={styles.resultsCount} aria-live="polite">
-            Showing {filteredOrders.length} of {orders.length} orders
+            Showing {filteredOrders.length} of {activeOrders.length} active orders
           </p>
         </div>
       )}
@@ -278,7 +281,20 @@ export default function CustomerOrderManagement() {
         </div>
       )}
 
-      {!loading && !error && orders.length > 0 && filteredOrders.length === 0 && (
+      {!loading && !error && orders.length > 0 && activeOrders.length === 0 && (
+        <div className={styles.empty} role="status">
+          <span className={styles.emptyIcon} aria-hidden="true">✓</span>
+          <div>
+            <h2>No active orders</h2>
+            <p>Collected and cancelled orders are hidden from this list but remain saved.</p>
+          </div>
+        </div>
+      )}
+
+      {!loading &&
+        !error &&
+        activeOrders.length > 0 &&
+        filteredOrders.length === 0 && (
         <div className={styles.empty} role="status">
           <span className={styles.emptyIcon} aria-hidden="true">⌕</span>
           <div>

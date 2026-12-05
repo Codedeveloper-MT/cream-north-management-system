@@ -1,6 +1,7 @@
 .page {
   display: grid;
   gap: 1rem;
+  color: var(--foreground);
 }
 
 .eyebrow {
@@ -96,11 +97,21 @@
 .empty {
   padding: 1rem;
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--background);
+  border: 1px solid #e7e5e4;
 }
 
 .error {
   color: #a12a2a;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #86efac;
+  border-radius: 0.75rem;
+  background: #f0fdf4;
+  color: #166534;
 }
 
 .bookings {
@@ -112,7 +123,8 @@
   padding: 1.25rem;
   border: 1px solid #e7e5e4;
   border-radius: 1rem;
-  background: #fff;
+  background: var(--background);
+  color: var(--foreground);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
 
@@ -143,13 +155,36 @@
 }
 
 .status {
+  display: inline-flex;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: #fef3c7;
   color: #854d0e;
   font-size: 0.8rem;
   font-weight: 700;
-  text-transform: capitalize;
+}
+
+.status[data-status="reviewing"],
+.status[data-status="attending"] {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status[data-status="waiting_approval"],
+.status[data-status="waiting_call"] {
+  background: #fef3c7;
+  color: #854d0e;
+}
+
+.status[data-status="confirmed"],
+.status[data-status="completed"] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status[data-status="cancelled"] {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .details {
@@ -188,6 +223,187 @@
   color: #57534e;
   line-height: 1.5;
   white-space: pre-wrap;
+}
+
+.statusActions {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e7e5e4;
+}
+
+.statusActions h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+}
+
+.statusActionButtons,
+.customerActions,
+.paginationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.statusAction,
+.refreshButton,
+.newBookingLink,
+.viewMoreButton,
+.viewLessButton {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 0.6rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.statusAction,
+.refreshButton,
+.viewMoreButton,
+.viewLessButton {
+  cursor: pointer;
+}
+
+.statusAction:hover:not(:disabled),
+.refreshButton:hover:not(:disabled),
+.newBookingLink:hover,
+.viewMoreButton:hover,
+.viewLessButton:hover {
+  border-color: #b7791f;
+  background: #fff7e2;
+  color: #422006;
+}
+
+.statusAction:focus-visible,
+.refreshButton:focus-visible,
+.newBookingLink:focus-visible,
+.viewMoreButton:focus-visible,
+.viewLessButton:focus-visible {
+  outline: 2px solid #b7791f;
+  outline-offset: 2px;
+}
+
+.statusAction:disabled,
+.refreshButton:disabled,
+.viewMoreButton:disabled,
+.viewLessButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.statusActionCurrent {
+  border-color: #b7791f;
+  background: #fff7e2;
+  color: #422006;
+}
+
+.customerActions {
+  justify-content: flex-start;
+}
+
+.paginationActions {
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.viewMoreButton {
+  border-color: #d99a19;
+  background: #eab83c;
+  color: #1c1917;
+}
+
+.viewLessButton {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  .filters {
+    border-color: #44403c;
+    background: linear-gradient(135deg, #1c1917, #292524);
+  }
+
+  .filters label,
+  .description,
+  .header p,
+  .details dt,
+  .descriptionBlock p,
+  .resultCount {
+    color: #d6d3d1;
+  }
+
+  .filters input,
+  .filters select,
+  .clearFilters,
+  .booking,
+  .empty,
+  .error,
+  .statusAction,
+  .refreshButton,
+  .newBookingLink,
+  .viewLessButton {
+    border-color: #44403c;
+    background: #1c1917;
+    color: #f5f5f4;
+  }
+
+  .booking,
+  .empty {
+    border-color: #44403c;
+  }
+
+  .header,
+  .descriptionBlock,
+  .statusActions {
+    border-color: #44403c;
+  }
+
+  .status[data-status="pending"],
+  .status[data-status="waiting_approval"],
+  .status[data-status="waiting_call"] {
+    background: #422006;
+    color: #fde68a;
+  }
+
+  .status[data-status="reviewing"],
+  .status[data-status="attending"] {
+    background: #172554;
+    color: #bfdbfe;
+  }
+
+  .status[data-status="confirmed"],
+  .status[data-status="completed"] {
+    background: #052e16;
+    color: #bbf7d0;
+  }
+
+  .status[data-status="cancelled"] {
+    background: #450a0a;
+    color: #fecaca;
+  }
+
+  .statusAction:hover:not(:disabled),
+  .refreshButton:hover:not(:disabled),
+  .newBookingLink:hover,
+  .statusActionCurrent {
+    border-color: #b7791f;
+    background: #422006;
+    color: #fde68a;
+  }
+
+  .viewMoreButton {
+    border-color: #b7791f;
+    background: #eab83c;
+    color: #1c1917;
+  }
 }
 
 @media (max-width: 600px) {
