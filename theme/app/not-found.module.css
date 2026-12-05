@@ -1,0 +1,277 @@
+.page {
+  display: grid;
+  min-height: min(68vh, 46rem);
+  place-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem) 1rem;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgb(234 184 60 / 11%), transparent 34%),
+    radial-gradient(ellipse at 92% 84%, rgb(185 133 37 / 7%), transparent 30%);
+}
+
+.card {
+  display: grid;
+  width: min(100%, 58rem);
+  min-height: 23rem;
+  grid-template-columns: minmax(14rem, 0.85fr) minmax(0, 1.15fr);
+  overflow: hidden;
+  border: 1px solid #eadfc9;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(60 44 14 / 10%);
+}
+
+.art {
+  position: relative;
+  display: grid;
+  min-height: 23rem;
+  overflow: hidden;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 43%, rgb(255 255 255 / 62%) 0 24%, transparent 24.5%),
+    linear-gradient(145deg, #fff5d9, #f3d37e);
+}
+
+.orbit {
+  position: absolute;
+  width: 15rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(139 93 13 / 20%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.8rem rgb(139 93 13 / 7%),
+    0 0 0 3.6rem rgb(139 93 13 / 5%);
+}
+
+.errorCode {
+  position: relative;
+  color: #704b0b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(5.5rem, 13vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -0.1em;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgb(255 255 255 / 45%);
+}
+
+.artLabel {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgb(139 93 13 / 18%);
+  border-radius: 999px;
+  background: rgb(255 250 235 / 75%);
+  color: #704b0b;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #a16207;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.content h1 {
+  max-width: 22rem;
+  margin: 0;
+  color: #29231a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.message {
+  max-width: 27rem;
+  margin: 1rem 0 0;
+  color: #6b6256;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.7rem;
+}
+
+.homeLink,
+.menuLink {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.homeLink {
+  border-color: #d99a19;
+  background: linear-gradient(135deg, #f3cf70, #eab83c);
+  color: #241a05;
+}
+
+.menuLink {
+  border-color: #e7e0d5;
+  background: #fff;
+  color: #4a4031;
+}
+
+.menuLink span {
+  font-size: 1.1em;
+  transition: transform 160ms ease;
+}
+
+.homeLink:hover {
+  background: #f0c95d;
+  transform: translateY(-1px);
+}
+
+.menuLink:hover {
+  border-color: #bd8a2c;
+  background: #fff7e2;
+  color: #422006;
+}
+
+.menuLink:hover span {
+  transform: translateX(2px);
+}
+
+.homeLink:focus-visible,
+.menuLink:focus-visible {
+  outline: 2px solid #9a6710;
+  outline-offset: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    background:
+      radial-gradient(ellipse at 12% 18%, rgb(234 184 60 / 7%), transparent 34%),
+      radial-gradient(ellipse at 92% 84%, rgb(185 133 37 / 5%), transparent 30%);
+  }
+
+  .card {
+    border-color: #44403c;
+    background: #1c1917;
+    box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+  }
+
+  .art {
+    background:
+      radial-gradient(circle at 50% 43%, rgb(255 255 255 / 8%) 0 24%, transparent 24.5%),
+      linear-gradient(145deg, #3a2c15, #503a17);
+  }
+
+  .orbit {
+    border-color: rgb(250 204 21 / 24%);
+    box-shadow:
+      0 0 0 1.8rem rgb(250 204 21 / 6%),
+      0 0 0 3.6rem rgb(250 204 21 / 4%);
+  }
+
+  .errorCode,
+  .content h1 {
+    color: #f5f5f4;
+  }
+
+  .artLabel {
+    border-color: rgb(250 204 21 / 30%);
+    background: rgb(28 25 23 / 75%);
+    color: #fde68a;
+  }
+
+  .eyebrow {
+    color: #f2c65d;
+  }
+
+  .message {
+    color: #d6d3d1;
+  }
+
+  .menuLink {
+    border-color: #57534e;
+    background: #292524;
+    color: #f5f5f4;
+  }
+
+  .menuLink:hover {
+    border-color: #b7791f;
+    background: #422006;
+    color: #fde68a;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    min-height: auto;
+    padding: 1.25rem 0.75rem 2rem;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    border-radius: 1rem;
+  }
+
+  .art {
+    min-height: 12rem;
+  }
+
+  .orbit {
+    width: 10rem;
+  }
+
+  .errorCode {
+    font-size: 5.5rem;
+  }
+
+  .artLabel {
+    bottom: 0.9rem;
+  }
+
+  .content {
+    padding: 1.5rem;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .homeLink,
+  .menuLink {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeLink,
+  .menuLink,
+  .menuLink span {
+    transition: none;
+  }
+}
