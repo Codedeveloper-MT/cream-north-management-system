@@ -8,6 +8,9 @@ import "@/theme/app/globals.css";
 export const metadata: Metadata = {
   title: "Cream North",
   description: "The Kasi Ice Cream",
+  icons: {
+    icon: "/images/logo.jpg",
+  },
 };
 
 export const viewport: Viewport = {
