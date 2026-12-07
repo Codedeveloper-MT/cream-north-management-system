@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getCurrentProfile } from "@/features/auth/services/auth";
+import type { FormEvent } from "react";
+import {
+  getCurrentProfile,
+  updateCurrentProfile,
+} from "@/features/auth/services/auth";
 import type { UserProfile } from "@/features/auth/services/auth";
 import styles from "@/theme/features/profile/components/ProfileDetails.module.css";
 
@@ -9,6 +13,11 @@ export default function ProfileDetails() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -21,6 +30,11 @@ export default function ProfileDetails() {
         return;
       }
       setProfile(currentProfile);
+      setName(currentProfile.name);
+      setPhone(currentProfile.phone);
+      setAddress(currentProfile.address);
+      setName(currentProfile.name);
+      setPhone(currentProfile.phone);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "We couldn't load your profile.",
@@ -41,6 +55,9 @@ export default function ProfileDetails() {
           return;
         }
         setProfile(currentProfile);
+        setName(currentProfile.name);
+        setPhone(currentProfile.phone);
+        setAddress(currentProfile.address);
       })
       .catch((cause: unknown) => {
         if (active) {
@@ -57,6 +74,27 @@ export default function ProfileDetails() {
       active = false;
     };
   }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const updated = await updateCurrentProfile({ name, phone, address });
+      setProfile(updated);
+      setName(updated.name);
+      setPhone(updated.phone);
+      setAddress(updated.address);
+      setSuccess("Your account details have been updated.");
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "We couldn't update your profile.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <section className={styles.card} aria-labelledby="profile-title">
@@ -76,30 +114,62 @@ export default function ProfileDetails() {
         </div>
       )}
       {!loading && profile && (
-        <dl className={styles.details}>
-          <div className={styles.detail}>
-            <dt>Full name</dt>
-            <dd>{profile.name || "Not provided"}</dd>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <label className={styles.field}>
+            <span>Full name</span>
+            <input
+              name="name"
+              type="text"
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </label>
+
+          <div className={styles.readOnlyField}>
+            <span>Email address</span>
+            <strong>{profile.email || "Not available"}</strong>
+            <small>Email address cannot be changed here.</small>
           </div>
-          <div className={styles.detail}>
-            <dt>Email address</dt>
-            <dd>{profile.email || "Not available"}</dd>
-          </div>
-          <div className={styles.detail}>
-            <dt>Cellphone number</dt>
-            <dd>{profile.phone || "Not available"}</dd>
-          </div>
-          <div className={styles.detail}>
-            <dt>Member since</dt>
-            <dd>
-              {profile.createdAt
-                ? new Intl.DateTimeFormat(undefined, {
-                    dateStyle: "long",
-                  }).format(new Date(profile.createdAt))
-                : "Not available"}
-            </dd>
-          </div>
-        </dl>
+
+          <label className={styles.field}>
+            <span>Cellphone number</span>
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              required
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span>Address <small>(optional)</small></span>
+            <textarea
+              name="address"
+              autoComplete="street-address"
+              rows={3}
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+          </label>
+
+          <p className={styles.memberSince}>
+            Member since{" "}
+            {profile.createdAt
+              ? new Intl.DateTimeFormat(undefined, {
+                  dateStyle: "long",
+                }).format(new Date(profile.createdAt))
+              : "Not available"}
+          </p>
+
+          {success && <p className={styles.success} role="status">{success}</p>}
+          <button className={styles.save} type="submit" disabled={saving}>
+            {saving ? "Saving…" : "Save account details"}
+          </button>
+        </form>
       )}
     </section>
   );

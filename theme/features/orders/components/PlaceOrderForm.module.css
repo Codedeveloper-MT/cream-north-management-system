@@ -57,6 +57,31 @@
   margin: 0 0 1rem;
 }
 
+.contactSection {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.contactTitle {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.contactDescription {
+  margin: 0 0 0.45rem;
+  color: #78716c;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.contactDescription a {
+  color: #b7791f;
+  font-weight: 700;
+}
+
 .contactDetails div,
 .orderDetails div {
   display: flex;

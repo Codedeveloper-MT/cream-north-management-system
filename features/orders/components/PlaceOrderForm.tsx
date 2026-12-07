@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
-import { getCurrentProfile } from "@/features/auth/services/auth";
-import type { UserProfile } from "@/features/auth/services/auth";
 import {
   clearCart,
   getCartSnapshot,
@@ -17,6 +15,8 @@ import OrderConfirmation from "@/features/orders/components/OrderConfirmation";
 import PlaceOrderDetails from "@/features/orders/components/PlaceOrderDetails";
 import type { Fulfillment, PlacedOrderSummary } from "@/features/orders/types";
 import { createClient } from "@/lib/supabase/client";
+import { getCurrentProfile } from "@/features/auth/services/auth";
+import type { UserProfile } from "@/features/auth/services/auth";
 import styles from "@/theme/features/orders/components/PlaceOrderForm.module.css";
 
 function getOrderErrorMessage(cause: unknown): string {
@@ -43,9 +43,6 @@ function getOrderErrorMessage(cause: unknown): string {
 }
 
 export default function PlaceOrderForm() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [profileError, setProfileError] = useState<string | null>(null);
   const [fulfillment, setFulfillment] = useState<Fulfillment | null>(null);
   const [deliveryEstimate, setDeliveryEstimate] = useState<DeliveryEstimate | null>(null);
   const [locating, setLocating] = useState(false);
@@ -56,6 +53,9 @@ export default function PlaceOrderForm() {
   const [message, setMessage] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [placedOrder, setPlacedOrder] = useState<PlacedOrderSummary | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileMissing, setProfileMissing] = useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const locationRequestId = useRef(0);
   const cart = useSyncExternalStore(
     subscribeToCart,
@@ -67,22 +67,19 @@ export default function PlaceOrderForm() {
 
   useEffect(() => {
     let active = true;
-
-    getCurrentProfile()
-      .then((currentProfile) => {
+    void getCurrentProfile()
+      .then((profile) => {
         if (!active) return;
-        if (!currentProfile) {
-          setProfileError("We couldn't load your signed-in account details. Please sign in again.");
-          return;
-        }
-        setProfile(currentProfile);
+        setProfile(profile);
+        setProfileMissing(
+          !profile ||
+            !profile.name.trim() ||
+            !profile.email.trim() ||
+            !profile.phone.trim(),
+        );
       })
-      .catch((cause: unknown) => {
-        if (active) {
-          setProfileError(
-            cause instanceof Error ? cause.message : "We couldn't load your account details.",
-          );
-        }
+      .catch(() => {
+        if (active) setProfileMissing(true);
       })
       .finally(() => {
         if (active) setProfileLoading(false);
@@ -156,6 +153,17 @@ export default function PlaceOrderForm() {
     event.preventDefault();
     setMessage(null);
 
+    if (profileLoading) {
+      setMessage("Loading your account details. Please try again.");
+      return;
+    }
+    if (profileMissing) {
+      setMessage(
+        "Your account is missing name, email, or phone details. Update your account before ordering.",
+      );
+      return;
+    }
+
     if (items.length === 0) {
       setMessage("Add at least one menu item before placing your order.");
       return;
@@ -174,12 +182,6 @@ export default function PlaceOrderForm() {
     }
     if (fulfillment === "delivery" && !deliveryEstimate) {
       setMessage("Allow location access to calculate your delivery fee.");
-      return;
-    }
-    if (!profile?.name || !profile.email || !profile.phone) {
-      setMessage(
-        "Your account is missing name, email, or phone details. Update your account before ordering.",
-      );
       return;
     }
 
@@ -222,9 +224,6 @@ export default function PlaceOrderForm() {
     }
   }
 
-  const profileReady =
-    Boolean(profile?.name && profile.email && profile.phone) && !profileLoading;
-
   return (
     <section className={styles.page} aria-labelledby="place-order-title">
       <p className={styles.eyebrow}>Almost there</p>
@@ -241,10 +240,6 @@ export default function PlaceOrderForm() {
       ) : (
         <div className={styles.columns}>
           <PlaceOrderDetails
-            profile={profile}
-            profileLoading={profileLoading}
-            profileError={profileError}
-            profileReady={profileReady}
             fulfillment={fulfillment}
             locating={locating}
             locationError={locationError}
@@ -255,6 +250,9 @@ export default function PlaceOrderForm() {
             message={message}
             hasItems={items.length > 0}
             cartError={cart.error}
+            profileLoading={profileLoading}
+            profileMissing={profileMissing}
+            profile={profile}
             onWhatsAppChange={setWhatsapp}
             onAddressChange={setAddress}
             onSelectFulfillment={selectFulfillment}

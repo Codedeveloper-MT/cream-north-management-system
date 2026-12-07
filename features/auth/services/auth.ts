@@ -6,6 +6,7 @@ export type UserProfile = {
   name: string;
   email: string;
   phone: string;
+  address: string;
   createdAt: string | null;
 };
 
@@ -85,7 +86,7 @@ export async function getCurrentProfile(): Promise<UserProfile | null> {
   const metadata = data.user.user_metadata;
   const { data: profile, error: profileError } = await supabase
     .from("customer_profiles")
-    .select("full_name,email,phone_number")
+    .select("full_name,email,phone_number,address")
     .eq("id", data.user.id)
     .maybeSingle();
   if (profileError) throw profileError;
@@ -111,6 +112,46 @@ export async function getCurrentProfile(): Promise<UserProfile | null> {
       (typeof metadata.phone === "string"
         ? metadata.phone
         : data.user.phone ?? ""),
+    address: profile?.address ?? "",
     createdAt: data.user.created_at ?? null,
   };
+}
+
+export async function updateCurrentProfile(input: {
+  name: string;
+  phone: string;
+  address?: string;
+}): Promise<UserProfile> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error("Please sign in again.");
+
+  const name = input.name.trim();
+  const phone = input.phone.trim();
+  if (!name) throw new Error("Enter your full name.");
+  if (!phone) throw new Error("Enter your cellphone number.");
+
+  const { error: updateError } = await supabase
+    .from("customer_profiles")
+    .update({
+      full_name: name,
+      phone_number: phone,
+      ...(input.address !== undefined ? { address: input.address.trim() } : {}),
+    })
+    .eq("id", data.user.id);
+  if (updateError) throw updateError;
+
+  const { error: metadataError } = await supabase.auth.updateUser({
+    data: {
+      full_name: name,
+      name,
+      phone,
+    },
+  });
+  if (metadataError) throw metadataError;
+
+  const updatedProfile = await getCurrentProfile();
+  if (!updatedProfile) throw new Error("We couldn't reload your profile.");
+  return updatedProfile;
 }

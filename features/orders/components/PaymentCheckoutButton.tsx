@@ -127,9 +127,64 @@ export default function PaymentCheckoutButton({
 
   if (!isDevelopment) {
     return (
-      <button className={className} type="button" disabled>
-        Online card payments are coming soon
-      </button>
+      <>
+        <button
+          className={className}
+          type="button"
+          onClick={() => setDialogOpen(true)}
+          aria-haspopup="dialog"
+        >
+          Test card payment
+        </button>
+        <dialog
+          ref={dialogRef}
+          className={styles.dialog}
+          aria-labelledby={dialogTitleId}
+          onClose={() => setDialogOpen(false)}
+        >
+          <div className={styles.dialogHeader}>
+            <div>
+              <p className={styles.eyebrow}>Payment testing</p>
+              <h2 id={dialogTitleId}>Test payment way</h2>
+            </div>
+            <button
+              type="button"
+              className={styles.closeButton}
+              aria-label="Close test payment information"
+              onClick={() => setDialogOpen(false)}
+            >
+              ×
+            </button>
+          </div>
+          <div className={styles.dialogBody}>
+            <p className={styles.testIntro}>
+              Live card payments are not enabled yet. Use this test card only in
+              the local development website.
+            </p>
+            <dl className={styles.testDetails}>
+              <div>
+                <dt>Card number</dt>
+                <dd>4242 4242 4242 4242</dd>
+              </div>
+              <div>
+                <dt>Expiry date</dt>
+                <dd>Any future date, for example 12/30</dd>
+              </div>
+              <div>
+                <dt>Security code</dt>
+                <dd>123</dd>
+              </div>
+              <div>
+                <dt>Cardholder name</dt>
+                <dd>Test Customer</dd>
+              </div>
+            </dl>
+            <p className={styles.testWarning}>
+              No real money will be charged. Do not enter real card details.
+            </p>
+          </div>
+        </dialog>
+      </>
     );
   }
 

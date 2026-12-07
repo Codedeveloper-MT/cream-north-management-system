@@ -1,16 +1,11 @@
 import type { FormEventHandler } from "react";
-import Link from "next/link";
-import type { UserProfile } from "@/features/auth/services/auth";
 import type { DeliveryEstimate } from "@/features/orders/services/delivery-estimate";
 import type { Fulfillment } from "@/features/orders/types";
 import { formatPrice } from "@/features/orders/format-price";
+import type { UserProfile } from "@/features/auth/services/auth";
 import styles from "@/theme/features/orders/components/PlaceOrderForm.module.css";
 
 type Props = {
-  profile: UserProfile | null;
-  profileLoading: boolean;
-  profileError: string | null;
-  profileReady: boolean;
   fulfillment: Fulfillment | null;
   locating: boolean;
   locationError: string | null;
@@ -21,6 +16,9 @@ type Props = {
   message: string | null;
   hasItems: boolean;
   cartError: string | null;
+  profileLoading: boolean;
+  profileMissing: boolean;
+  profile: UserProfile | null;
   onWhatsAppChange: (value: string) => void;
   onAddressChange: (value: string) => void;
   onSelectFulfillment: (option: Fulfillment) => void;
@@ -29,10 +27,6 @@ type Props = {
 };
 
 export default function PlaceOrderDetails({
-  profile,
-  profileLoading,
-  profileError,
-  profileReady,
   fulfillment,
   locating,
   locationError,
@@ -43,6 +37,9 @@ export default function PlaceOrderDetails({
   message,
   hasItems,
   cartError,
+  profileLoading,
+  profileMissing,
+  profile,
   onWhatsAppChange,
   onAddressChange,
   onSelectFulfillment,
@@ -51,48 +48,56 @@ export default function PlaceOrderDetails({
 }: Props) {
   const submitDisabled =
     submitting ||
-    !profileReady ||
+    profileLoading ||
+    profileMissing ||
     !hasItems ||
     !fulfillment ||
     (fulfillment === "delivery" && (!deliveryEstimate || locating)) ||
-    Boolean(cartError) ||
-    Boolean(profileError);
+    Boolean(cartError);
 
   return (
     <section className={styles.panel}>
-      <h2 className={styles.panelTitle}>Your contact details</h2>
+      <h2 className={styles.panelTitle}>Order details</h2>
       <p className={styles.description}>
-        These details come from your account and can only be changed in your profile.
+        Add a WhatsApp number if you would like us to contact you about your order.
       </p>
 
-      {profileLoading && <p role="status">Loading your account details…</p>}
-      {profileError && <p className={styles.message} role="alert">{profileError}</p>}
-
-      {profile && (
-        <dl className={styles.contactDetails}>
-          <div>
-            <dt>Full name</dt>
-            <dd>{profile.name || "Not available"}</dd>
-          </div>
-          <div>
-            <dt>Phone number</dt>
-            <dd>{profile.phone || "Not available"}</dd>
-          </div>
-          <div>
-            <dt>Email address</dt>
-            <dd>{profile.email || "Not available"}</dd>
-          </div>
-        </dl>
-      )}
-
-      {!profileLoading && !profileError && !profileReady && (
-        <p className={styles.message} role="alert">
-          Your account needs a name, phone number, and email address before you can place an order.{" "}
-          <Link href="/profile">Update your profile</Link>
-        </p>
-      )}
-
       <form className={styles.form} onSubmit={onSubmit}>
+        {profileMissing && (
+          <p className={styles.message} role="alert">
+            Your account is missing name, email, or phone details.{" "}
+            <a href="/profile">Update your account before ordering</a>.
+          </p>
+        )}
+
+        <section className={styles.contactSection} aria-labelledby="contact-details-title">
+          <h3 id="contact-details-title" className={styles.contactTitle}>
+            Your contact details
+          </h3>
+          <p className={styles.contactDescription}>
+            These details come from your account and can only be changed in your{" "}
+            <a href="/profile">profile</a>.
+          </p>
+          {profileLoading ? (
+            <p className={styles.message} role="status">Loading your registered details…</p>
+          ) : profile ? (
+            <dl className={styles.contactDetails}>
+              <div>
+                <dt>Full name</dt>
+                <dd>{profile.name || "Not provided"}</dd>
+              </div>
+              <div>
+                <dt>Phone number</dt>
+                <dd>{profile.phone || "Not provided"}</dd>
+              </div>
+              <div>
+                <dt>Email address</dt>
+                <dd>{profile.email || "Not provided"}</dd>
+              </div>
+            </dl>
+          ) : null}
+        </section>
+
         <label className={styles.field}>
           <span>WhatsApp number <small>(optional)</small></span>
           <input

@@ -28,7 +28,7 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   reviewing: "Reviewing your booking",
   attending: "Attending to your booking",
   waiting_approval: "Waiting for owner approval",
-  waiting_call: "Please wait for a call",
+  waiting_call: "Wait for a call",
   confirmed: "Confirmed",
   completed: "Completed",
   cancelled: "Cancelled",
@@ -38,6 +38,12 @@ const BOOKING_STATUS_SET: ReadonlySet<string> = new Set(BOOKING_STATUS_VALUES);
 
 function isBookingStatus(value: unknown): value is BookingStatus {
   return typeof value === "string" && BOOKING_STATUS_SET.has(value);
+}
+
+function normalizeBookingStatus(value: unknown): BookingStatus | null {
+  if (value === "approved") return "waiting_call";
+  if (value === "rejected") return "cancelled";
+  return isBookingStatus(value) ? value : null;
 }
 
 export type CustomerBooking = BookingRequest & {
@@ -81,7 +87,8 @@ export async function getCustomerBookings(): Promise<CustomerBooking[]> {
   if (error) throw error;
 
   return (data ?? []).map((booking) => {
-    if (!isBookingStatus(booking.status)) {
+    const status = normalizeBookingStatus(booking.status);
+    if (!status) {
       throw new Error(`Booking ${booking.booking_reference} has an unknown status.`);
     }
 
@@ -98,7 +105,7 @@ export async function getCustomerBookings(): Promise<CustomerBooking[]> {
       guestCount: booking.guest_count,
       venue: booking.venue,
       description: booking.description,
-      status: booking.status,
+      status,
       created_at: booking.created_at,
     };
   });
