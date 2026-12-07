@@ -162,7 +162,10 @@ export default function OrderHistory() {
                 : ""}
             </p>
             <p className={styles.paymentStatus}>
-              Payment: {getPaymentStatusLabel(order.payment_status)}
+              Payment:{" "}
+              {order.payment_method === "test" && order.payment_status === "pending"
+                ? "Test payment submitted — awaiting staff review"
+                : getPaymentStatusLabel(order.payment_status)}
             </p>
             {order.payment_status !== "paid" &&
               order.status !== "cancelled" &&

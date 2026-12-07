@@ -67,6 +67,8 @@ function getPaymentMethodLabel(method: CustomerOrder["payment_method"]): string 
   switch (method) {
     case "online":
       return "Online";
+    case "test":
+      return "Test card submission";
     case "card":
       return "Card";
     case "cash":
@@ -352,7 +354,12 @@ export default function CustomerOrderManagement() {
                   </td>
                   <td>
                     <div className={styles.contact}>
-                      <strong>{getPaymentStatusLabel(order.payment_status)}</strong>
+                      <strong>
+                        {order.payment_method === "test" &&
+                        order.payment_status === "pending"
+                          ? "Awaiting staff review"
+                          : getPaymentStatusLabel(order.payment_status)}
+                      </strong>
                       <span>Method: {getPaymentMethodLabel(order.payment_method)}</span>
                     </div>
                   </td>

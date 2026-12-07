@@ -11,9 +11,10 @@ orders and sales from the management area.
 The app supports collection and delivery orders. For delivery, it can estimate
 the delivery fee from the customer's location. Orders are linked to the signed-in
 customer, include an order reference, and can be viewed later in order history.
-Yoco hosted checkout is available when it is configured and enabled; the local
-development environment also includes a test-payment simulator that does not
-charge real money.
+Yoco hosted checkout is available when it is configured and enabled. A separate
+test-card form can submit a test-payment request for staff review; it does not
+charge money, and card numbers, expiry dates, and security codes are never sent
+to or stored by the app.
 
 The application is built with Next.js and React, with Supabase providing
 authentication and database services. Supabase migrations define the tables,

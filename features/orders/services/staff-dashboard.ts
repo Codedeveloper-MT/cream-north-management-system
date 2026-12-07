@@ -14,7 +14,7 @@ export type DashboardRecentOrder = {
   totalAmount: number;
   status: string;
   orderSource: "customer" | "staff";
-  paymentMethod: "online" | StaffPaymentMethod;
+  paymentMethod: "online" | "test" | StaffPaymentMethod;
   paymentStatus: "unpaid" | "pending" | "paid" | "failed";
 };
 
@@ -51,7 +51,7 @@ type RawRecentOrder = {
   total_amount: NumericInput;
   status: string;
   order_source: "customer" | "staff";
-  payment_method: "online" | StaffPaymentMethod;
+  payment_method: "online" | "test" | StaffPaymentMethod;
   payment_status: "unpaid" | "pending" | "paid" | "failed";
 };
 
@@ -104,6 +104,7 @@ function isRecentOrder(value: unknown): value is RawRecentOrder {
     typeof value.status === "string" &&
     (value.order_source === "customer" || value.order_source === "staff") &&
     (value.payment_method === "online" ||
+      value.payment_method === "test" ||
       value.payment_method === "card" ||
       value.payment_method === "cash") &&
     (value.payment_status === "unpaid" ||
