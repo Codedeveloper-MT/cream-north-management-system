@@ -76,3 +76,11 @@ live keys require a verified domain in Yoco.
 
 To avoid confirmation emails during testing, turn off **Confirm email** in the
 hosted Supabase project's **Authentication → Providers → Email** settings.
+
+Feacters not yet working: Forget Password
+
+Staff sign in
+staff email and password to open the staff portal.
+Email: thabo.mokoena@staff.seed.example.com
+Password: Password123!
+
